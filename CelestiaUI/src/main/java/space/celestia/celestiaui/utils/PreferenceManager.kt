@@ -74,7 +74,8 @@ class PreferenceManager(context: Context, name: String) {
         PushLatestNews,
         PushFeaturedAddon,
         FCMToken,
-        ShadowMapSize
+        ShadowMapSize,
+        ResolutionMultiplier
         ;
 
         override val valueString: String

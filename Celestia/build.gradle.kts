@@ -37,6 +37,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -45,7 +50,7 @@ android {
             )
 
             ndk {
-                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+                abiFilters += listOf("arm64-v8a")
             }
         }
     }
@@ -79,6 +84,15 @@ android {
                 }
             }
         }
+        create("xr") {
+            dimension = "renderer"
+
+            externalNativeBuild {
+                cmake {
+                    arguments += listOf("-DFLAVOR=xr")
+                }
+            }
+        }
     }
 }
 
@@ -93,4 +107,5 @@ dependencies {
     implementation(libs.okhttp)
     testImplementation(libs.junit)
     "mobileImplementation"(libs.androidx.games.frame.pacing)
+    "xrImplementation"(libs.openxr.loader)
 }
