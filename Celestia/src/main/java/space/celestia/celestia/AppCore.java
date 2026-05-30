@@ -113,6 +113,10 @@ public class AppCore {
         return c_startRenderer(pointer, srgbRendering, shadowMapSize, samples, systemFonts);
     }
 
+    public void setRendererMixedImmersion(boolean mixedImmersion) {
+        c_setRendererMixedImmersion(pointer, mixedImmersion);
+    }
+
     public boolean startSimulation(@Nullable String configFileName, @Nullable String[] extraDirectories, @Nullable ProgressWatcher watcher) {
         return startSimulation(configFileName, extraDirectories, null, watcher);
     }
@@ -360,6 +364,7 @@ public class AppCore {
     private static native long c_init();
     private static native boolean c_startRenderer(long ptr, boolean srgbRendering, int shadowMapSize, int samples, boolean systemFonts);
     private static native boolean c_startSimulation(long ptr, String configFileName, String[] extraDirectories, String[] luaHooks, ProgressWatcher watcher);
+    private static native void c_setRendererMixedImmersion(long ptr, boolean mixedImmersion);
     private static native void c_start(long ptr);
     private static native void c_start(long ptr, double secondsSinceEpoch);
     private static native void c_draw(long ptr);
