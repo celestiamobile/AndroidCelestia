@@ -249,7 +249,7 @@ Java_space_celestia_celestia_AppCore_c_1setSystemAccessHandler(JNIEnv *env, jobj
     if (!systemAccessCallback)
         systemAccessCallback = env->GetMethodID(env->GetObjectClass(thiz), "onSystemAccessRequested", "()I");
     jobject globalRef = env->NewGlobalRef(thiz);
-    core->setScriptSystemAccessHandler([globalRef]{
+    core->setScriptSystemAccessHandler([globalRef](const std::string&){
         auto env = static_cast<JNIEnv *>(pthread_getspecific(javaEnvKey));
         if (!env) return CelestiaCore::ScriptSystemAccessPolicy::Ask;
         return static_cast<CelestiaCore::ScriptSystemAccessPolicy>(env->CallIntMethod(globalRef, systemAccessCallback));
@@ -308,6 +308,7 @@ Java_space_celestia_celestia_AppCore_c_1startSimulation(JNIEnv *env, jclass claz
                                                                    jlong ptr,
                                                                    jstring config_file_name,
                                                                    jobjectArray extra_directories,
+                                                                   jobjectArray lua_hooks,
                                                                    jobject wc) {
     auto core = fromHandle<CelestiaCore>(ptr);
 
@@ -331,6 +332,19 @@ Java_space_celestia_celestia_AppCore_c_1startSimulation(JNIEnv *env, jclass claz
             env->ReleaseStringUTFChars(str, c_str);
         }
     }
+    std::vector<std::filesystem::path> hooks;
+    if (lua_hooks != nullptr)
+    {
+        jsize number = env->GetArrayLength(lua_hooks);
+        for (jsize i = 0; i < number; i++)
+        {
+            auto str = static_cast<jstring>(env->GetObjectArrayElement(lua_hooks, i));
+            const char *c_str = env->GetStringUTFChars(str, nullptr);
+            hooks.emplace_back(c_str);
+            env->ReleaseStringUTFChars(str, c_str);
+            env->DeleteLocalRef(str);
+        }
+    }
     std::string configFile;
     if (config_file_name != nullptr)
     {
@@ -339,7 +353,7 @@ Java_space_celestia_celestia_AppCore_c_1startSimulation(JNIEnv *env, jclass claz
         env->ReleaseStringUTFChars(config_file_name, c_str);
     }
 
-    if (!core->initSimulation(configFile, extras, &watcher))
+    if (!core->initSimulation(configFile, extras, hooks, &watcher))
         return JNI_FALSE;
 
     return JNI_TRUE;
@@ -688,10 +702,11 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_space_celestia_celestia_AppCore_c_1runScript(JNIEnv *env, jclass clazz,
                                                              jlong ptr,
-                                                             jstring path) {
+                                                             jstring path,
+                                                             jint mode) {
     auto core = fromHandle<CelestiaCore>(ptr);
     const char *str = env->GetStringUTFChars(path, nullptr);
-    core->runScript(str, false);
+    core->runScript(str, static_cast<CelestiaCore::ScriptRunMode>(mode), false);
     env->ReleaseStringUTFChars(path, str);
 }
 
@@ -701,7 +716,6 @@ Java_space_celestia_celestia_AppCore_c_1runDemo(JNIEnv *env, jclass clazz, jlong
     auto core = fromHandle<CelestiaCore>(ptr);
     const auto& demoScriptFile = core->getConfig()->paths.demoScriptFile;
     if (!demoScriptFile.empty()) {
-        core->cancelScript();
         core->runScript(demoScriptFile);
     }
 }
@@ -1550,6 +1564,20 @@ Java_space_celestia_celestia_AppCore_c_1getScriptSystemAccessPolicy(JNIEnv *env,
                                                                     jlong pointer) {
     auto core = fromHandle<CelestiaCore>(pointer);
     return static_cast<jint>(core->getScriptSystemAccessPolicy());
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setScriptRunMode(JNIEnv *env, jclass clazz, jlong ptr, jint mode) {
+    auto core = fromHandle<CelestiaCore>(ptr);
+    core->setScriptRunMode(static_cast<CelestiaCore::ScriptRunMode>(mode));
+}
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_space_celestia_celestia_AppCore_c_1getScriptRunMode(JNIEnv *env, jclass clazz, jlong ptr) {
+    auto core = fromHandle<CelestiaCore>(ptr);
+    return static_cast<jint>(core->getScriptRunMode());
 }
 
 

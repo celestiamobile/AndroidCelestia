@@ -151,6 +151,7 @@ enum class SettingsKey : PreferenceManager.Key {
     MeasurementSystem,
     TemperatureScale,
     ScriptSystemAccessPolicy,
+    ScriptRunMode,
     StarColors,
     // Double values
     FaintestVisible,
@@ -303,6 +304,7 @@ enum class SettingsKey : PreferenceManager.Key {
             MeasurementSystem -> CelestiaString("Measure Units", "Measurement system")
             TemperatureScale -> CelestiaString("Temperature Scale", "")
             ScriptSystemAccessPolicy -> CelestiaString("Script System Access Policy", "Policy for managing lua script's access to the system")
+            ScriptRunMode -> CelestiaString("Script Run Mode", "Setting for replacing scripts or running them concurrently")
             StarColors -> CelestiaString("Star Colors", "")
             FaintestVisible -> CelestiaString("Faintest Stars", "Control the faintest star that Celestia should display")
             AmbientLightLevel -> CelestiaString("Ambient Light", "In setting")
@@ -460,6 +462,7 @@ enum class SettingsKey : PreferenceManager.Key {
                 MeasurementSystem,
                 TemperatureScale,
                 ScriptSystemAccessPolicy,
+                ScriptRunMode,
                 StarColors,
                 ToneMapping,
             )

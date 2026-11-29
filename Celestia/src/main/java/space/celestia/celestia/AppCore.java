@@ -52,6 +52,10 @@ public class AppCore {
     public static final int SYSTEM_ACCESS_GRANTED   = 1;
     public static final int SYSTEM_ACCESS_DENIED    = 2;
 
+    public static final int SCRIPT_RUN_MODE_REPLACE    = 0;
+    public static final int SCRIPT_RUN_MODE_CONCURRENT = 1;
+    public static final int SCRIPT_RUN_MODE_DEFAULT    = 2;
+
     public static final int TEXT_ENTER_MODE_NORMAL          = 0x00;
     public static final int TEXT_ENTER_MODE_AUTO_COMPLETE   = 0x01;
     public static final int TEXT_ENTER_MODE_PASS_TO_SCRIPT  = 0x02;
@@ -98,7 +102,11 @@ public class AppCore {
     }
 
     public boolean startSimulation(@Nullable String configFileName, @Nullable String[] extraDirectories, @Nullable ProgressWatcher watcher) {
-        initialized = c_startSimulation(pointer, configFileName, extraDirectories, watcher);
+        return startSimulation(configFileName, extraDirectories, null, watcher);
+    }
+
+    public boolean startSimulation(@Nullable String configFileName, @Nullable String[] extraDirectories, @Nullable String[] luaHooks, @Nullable ProgressWatcher watcher) {
+        initialized = c_startSimulation(pointer, configFileName, extraDirectories, luaHooks, watcher);
         return initialized;
     }
 
@@ -246,7 +254,8 @@ public class AppCore {
         c_panUpdate(pointer, focus.x, focus.y, offset.x, offset.y, orbit, begin);
     }
 
-    public void runScript(@NonNull String scriptPath) { c_runScript(pointer, scriptPath); }
+    public void runScript(@NonNull String scriptPath) { runScript(scriptPath, SCRIPT_RUN_MODE_DEFAULT); }
+    public void runScript(@NonNull String scriptPath, int mode) { c_runScript(pointer, scriptPath, mode); }
     public void runDemo() { c_runDemo(pointer); }
     public @NonNull String getCurrentURL() { return c_getCurrentURL(pointer); }
     public void goToURL(@NonNull String url) { c_goToURL(pointer, url); }
@@ -305,7 +314,7 @@ public class AppCore {
     private native void c_setSystemAccessHandler(long ptr);
     private static native long c_init();
     private static native boolean c_startRenderer(long ptr, boolean srgbRendering, int shadowMapSize, int samples);
-    private static native boolean c_startSimulation(long ptr, String configFileName, String[] extraDirectories, ProgressWatcher watcher);
+    private static native boolean c_startSimulation(long ptr, String configFileName, String[] extraDirectories, String[] luaHooks, ProgressWatcher watcher);
     private static native void c_start(long ptr);
     private static native void c_start(long ptr, double secondsSinceEpoch);
     private static native void c_draw(long ptr);
@@ -339,7 +348,7 @@ public class AppCore {
     private static native void c_pinchUpdate(long ptr, float focusX, float focusY, float scale, boolean zoomFOV);
     private static native void c_rotateUpdate(long ptr, float focusX, float focusY, float rotation, boolean orbit);
     private static native void c_panUpdate(long ptr, float focusX, float focusY, float dx, float dy, boolean orbit, boolean begin);
-    private static native void c_runScript(long ptr, String path);
+    private static native void c_runScript(long ptr, String path, int mode);
     private static native void c_runDemo(long ptr);
     private static native String c_getCurrentURL(long ptr);
     private static native void c_goToURL(long ptr, String url);
@@ -1003,6 +1012,11 @@ public class AppCore {
     public int getScriptSystemAccessPolicy() { return c_getScriptSystemAccessPolicy(pointer); }
     private static native void c_setScriptSystemAccessPolicy(long pointer, int scriptSystemAccessPolicy);
     private static native int c_getScriptSystemAccessPolicy(long pointer);
+
+    public void setScriptRunMode(int scriptRunMode) { c_setScriptRunMode(pointer, scriptRunMode); }
+    public int getScriptRunMode() { return c_getScriptRunMode(pointer); }
+    private static native void c_setScriptRunMode(long pointer, int scriptRunMode);
+    private static native int c_getScriptRunMode(long pointer);
 
     public void setLayoutDirection(int layoutDirection) { c_setLayoutDirection(pointer, layoutDirection); }
     public int getLayoutDirection() { return c_getLayoutDirection(pointer); }

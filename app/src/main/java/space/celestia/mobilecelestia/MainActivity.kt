@@ -1053,6 +1053,10 @@ class MainActivity : AppCompatActivity(),
         val scriptDirs = if (appSettings[PreferenceManager.PredefinedKey.UseMediaDirForAddons] == "true") listOf(mediaScriptDir, dataScriptDir) else listOf(dataScriptDir, mediaScriptDir)
         addonPaths = createDirectoriesIfNeeded(addonDirs.mapNotNull { it })
         extraScriptPaths = createDirectoriesIfNeeded(scriptDirs.mapNotNull { it })
+        extraHookPaths = createDirectoriesIfNeeded(addonDirs.mapNotNull { it?.parentFile?.let { parent -> File(parent, "hooks") } })
+        resourceManager.addonDirectory = addonPaths.firstOrNull()
+        resourceManager.scriptDirectory = extraScriptPaths.firstOrNull()
+        resourceManager.hookDirectories = extraHookPaths
     }
 
     private fun createDirectoriesIfNeeded(dirs: List<File>): List<String> {
@@ -2041,7 +2045,7 @@ class MainActivity : AppCompatActivity(),
                 rendererSafeAreaInsets = rendererSafeAreaInsets,
                 pathToLoad = celestiaDataDirPath,
                 cfgToLoad = celestiaConfigFilePath,
-                addonDirsToLoad = addonPaths,
+                addonDirsToLoad = addonPaths + extraHookPaths,
                 languageOverride = language,
                 frameRateOptionEvents = frameRateOptionEvents,
                 reapplyContentScaleEvents = reapplyContentScaleEvents,
@@ -2316,6 +2320,7 @@ class MainActivity : AppCompatActivity(),
         private var language: String = "en"
         private var addonPaths: List<String> = listOf()
         private var extraScriptPaths: List<String> = listOf()
+        private var extraHookPaths: List<String> = listOf()
         private var ignoredDisplayIds = hashSetOf<Int>()
         private var getDisplayTypeMethod: Method? = null
 

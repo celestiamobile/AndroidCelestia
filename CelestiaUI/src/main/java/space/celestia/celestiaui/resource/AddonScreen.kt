@@ -238,7 +238,7 @@ fun AddonScreen(
                 val scriptName = info.mainScriptName
                 val objectName = info.objectName
                 val addonType = info.type
-                if (objectName != null && addonType != "script") {
+                if (objectName != null && addonType != "script" && addonType != "hook") {
                     val selection = viewModel.appCore.simulation.findObject(objectName)
                     if (!selection.isEmpty) {
                         FilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = dropUnlessResumed {

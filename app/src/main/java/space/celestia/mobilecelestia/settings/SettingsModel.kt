@@ -356,6 +356,15 @@ private val staticAdvancedItems: List<SettingsItem> = listOf(
             )
         )
     ),
+    SettingsCommonItem.create(
+        CelestiaString("Scripts", "Script settings section"),
+        listOf(
+            SettingsSelectionSingleItem(key = SettingsKey.ScriptRunMode, options = listOf(
+                Pair(0, CelestiaString("Replace Existing Scripts", "Script run mode option")),
+                Pair(1, CelestiaString("Run Concurrently", "Script run mode option")),
+            ), displayName = SettingsKey.ScriptRunMode.displayName, defaultSelection = 0)
+        )
+    ),
     SettingsDataLocationItem(),
     SettingsCommonItem(
         CelestiaString("Security", "Security settings title"),

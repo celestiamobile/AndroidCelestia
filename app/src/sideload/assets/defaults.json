@@ -86,6 +86,7 @@
     "MeasurementSystem": 0,
     "TemperatureScale": 0,
     "ScriptSystemAccessPolicy": 0,
+    "ScriptRunMode": 0,
     "StarColors": 3,
     "TintSaturation": 0.5,
     "StarPointRadius": 1.5,

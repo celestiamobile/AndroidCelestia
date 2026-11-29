@@ -122,6 +122,8 @@ list(APPEND CELESTIA_SOURCES
 list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celscript/common/script.cpp
         ${CELESTIA_SRC_DIR}/celscript/common/script.h
+        ${CELESTIA_SRC_DIR}/celscript/common/scriptrunner.cpp
+        ${CELESTIA_SRC_DIR}/celscript/common/scriptrunner.h
         ${CELESTIA_SRC_DIR}/celscript/common/scriptmaps.cpp
         ${CELESTIA_SRC_DIR}/celscript/common/scriptmaps.h
         ${CELESTIA_SRC_DIR}/celscript/legacy/cmdparser.cpp

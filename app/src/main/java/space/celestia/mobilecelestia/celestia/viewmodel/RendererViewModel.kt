@@ -5,6 +5,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import space.celestia.celestia.AppCore
 import space.celestia.celestia.Renderer
 import space.celestia.celestiafoundation.utils.FilePaths
+import space.celestia.celestiafoundation.resource.model.ResourceManager
 import space.celestia.celestiaui.di.AppSettings
 import space.celestia.celestiaui.di.AppSettingsNoBackup
 import space.celestia.celestiaui.purchase.PurchaseManager
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class RendererViewModel @Inject constructor(
     val appCore: AppCore,
+    val resourceManager: ResourceManager,
     val appStatusReporter: AppStatusReporter,
     val renderer: Renderer,
     val rendererSettings: RendererSettings,
