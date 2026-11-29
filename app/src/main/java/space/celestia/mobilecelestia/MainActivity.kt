@@ -1057,6 +1057,7 @@ class MainActivity : AppCompatActivity(),
         resourceManager.addonDirectory = addonPaths.firstOrNull()
         resourceManager.scriptDirectory = extraScriptPaths.firstOrNull()
         resourceManager.hookDirectories = extraHookPaths
+        resourceManager.legacyHookDirectories = addonPaths
     }
 
     private fun createDirectoriesIfNeeded(dirs: List<File>): List<String> {

@@ -69,6 +69,7 @@ class ResourceManager {
     var addonDirectory: String? = null
     var scriptDirectory: String? = null
     var hookDirectories: List<String> = emptyList()
+    var legacyHookDirectories: List<String> = emptyList()
 
     interface Listener {
         fun onProgressUpdate(identifier: String, progress: Float)
@@ -92,6 +93,8 @@ class ResourceManager {
     }
 
     fun isInstalled(item: ResourceItem): Boolean {
+        if (item.type == "hook")
+            return hookSearchDirectories().any { installedHook(File(it, item.id)) != null }
         return contextDirectory(item).exists()
     }
 
@@ -164,7 +167,7 @@ class ResourceManager {
                 }
             }
         }
-        items.addAll(installedHookResources())
+        items.addAll(installedHookResources().distinctBy { it.item.id }.map { it.item })
         val collator = Collator.getInstance()
         if (collator is RuleBasedCollator) {
             collator.numericCollation = true
@@ -174,26 +177,37 @@ class ResourceManager {
         })
     }
 
-    private fun installedHookResources(): List<ResourceItem> {
-        val items = arrayListOf<ResourceItem>()
-        for (path in hookDirectories) {
+    private data class InstalledHook(val item: ResourceItem, val directory: File)
+
+    private fun hookSearchDirectories(): List<String> {
+        return (hookDirectories + listOfNotNull(addonDirectory) + legacyHookDirectories).distinct()
+    }
+
+    private fun installedHook(directory: File): InstalledHook? {
+        val descriptionFile = File(directory, "description.json")
+        if (!directory.isDirectory || !descriptionFile.isFile) return null
+        return try {
+            val item = json.decodeFromString<ResourceItem>(descriptionFile.readText())
+            if (item.id == directory.name && item.type == "hook") InstalledHook(item, directory) else null
+        } catch (error: IOException) {
+            Log.w("ResourceManager", "Unable to read hook add-on $directory", error)
+            null
+        } catch (error: SerializationException) {
+            Log.w("ResourceManager", "Unable to decode hook add-on $directory", error)
+            null
+        }
+    }
+
+    private fun installedHookResources(): List<InstalledHook> {
+        val items = arrayListOf<InstalledHook>()
+        for (path in hookSearchDirectories()) {
             val folders = File(path).listFiles()
             if (folders == null) {
                 Log.w("ResourceManager", "Unable to list hook add-on directory $path")
                 continue
             }
             for (folder in folders) {
-                if (!folder.isDirectory) continue
-                val descriptionFile = File(folder, "description.json")
-                if (!descriptionFile.isFile) continue
-                try {
-                    val item = json.decodeFromString<ResourceItem>(descriptionFile.readText())
-                    if (item.id == folder.name && item.type == "hook") items.add(item)
-                } catch (error: IOException) {
-                    Log.w("ResourceManager", "Unable to read hook add-on $folder", error)
-                } catch (error: SerializationException) {
-                    Log.w("ResourceManager", "Unable to decode hook add-on $folder", error)
-                }
+                installedHook(folder)?.let { items.add(it) }
             }
         }
         return items
@@ -203,19 +217,20 @@ class ResourceManager {
         if (item.type == "script")
             return File(scriptDirectory, item.id)
         if (item.type == "hook")
-            return hookDirectories.map { File(it, item.id) }.firstOrNull { it.isDirectory }
+            return hookSearchDirectories().firstNotNullOfOrNull { installedHook(File(it, item.id))?.directory }
                 ?: File(checkNotNull(hookDirectories.firstOrNull()) { "Hook add-on directory is unavailable" }, item.id)
         return File(addonDirectory, item.id)
     }
 
     fun installedLuaHooks(): List<String> {
-        return installedHookResources().sortedBy { it.id }.distinctBy { it.id }.mapNotNull { item ->
+        return installedHookResources().distinctBy { it.item.id }.sortedBy { it.item.id }.mapNotNull { hook ->
+            val item = hook.item
             val mainScriptName = item.mainScriptName
             if (mainScriptName.isNullOrEmpty()) {
                 Log.w("ResourceManager", "Unable to load hook add-on ${item.id}: mainScriptName is missing")
                 null
             } else {
-                File(contextDirectory(item), mainScriptName).absolutePath
+                File(hook.directory, mainScriptName).absolutePath
             }
         }
     }
@@ -231,6 +246,10 @@ class ResourceManager {
     }
 
     private fun uninstallInternally(item: ResourceItem): Boolean {
+        if (item.type == "hook") {
+            val directories = hookSearchDirectories().mapNotNull { installedHook(File(it, item.id))?.directory }
+            if (directories.isNotEmpty()) return directories.map { it.deleteRecursively() }.all { it }
+        }
         return contextDirectory(item).deleteRecursively()
     }
 

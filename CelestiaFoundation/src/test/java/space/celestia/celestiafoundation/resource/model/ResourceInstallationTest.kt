@@ -3,6 +3,7 @@ package space.celestia.celestiafoundation.resource.model
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -12,6 +13,76 @@ import java.io.IOException
 class ResourceInstallationTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
+
+    private fun writeHook(parent: File, id: String, mainScriptName: String = "main.lua"): File {
+        val folder = File(parent, id).apply { mkdir() }
+        File(folder, "description.json").writeText(
+            """{"id":"$id","name":"Hook $id","type":"hook","item":"unused","mainScriptName":"$mainScriptName"}"""
+        )
+        return folder
+    }
+
+    @Test
+    fun loadsLegacyHooksFromBothAddonDirectories() {
+        val hooks = temporaryFolder.newFolder("hooks")
+        val first = temporaryFolder.newFolder("extras-first")
+        val second = temporaryFolder.newFolder("extras-second")
+        val later = writeHook(first, "B")
+        val earlier = writeHook(second, "A", "modules/hook.lua")
+        val manager = ResourceManager().apply {
+            addonDirectory = first.path
+            hookDirectories = listOf(hooks.path)
+            legacyHookDirectories = listOf(first.path, second.path)
+        }
+        val item = ResourceItem("A", "Hook", "hook", "unused")
+
+        assertEquals(
+            listOf(File(earlier, "modules/hook.lua").absolutePath, File(later, "main.lua").absolutePath),
+            manager.installedLuaHooks()
+        )
+        assertEquals(earlier, manager.contextDirectory(item))
+        assertTrue(manager.isInstalled(item))
+    }
+
+    @Test
+    fun invalidPrimaryCopyDoesNotShadowValidatedSecondaryHook() {
+        val first = temporaryFolder.newFolder("hooks-first")
+        val second = temporaryFolder.newFolder("hooks-second")
+        val invalid = File(first, "A").apply { mkdir() }
+        File(invalid, "description.json").writeText(
+            """{"id":"wrong","name":"Wrong item","type":"hook","item":"unused","mainScriptName":"wrong.lua"}"""
+        )
+        val valid = writeHook(second, "A")
+        val manager = ResourceManager().apply { hookDirectories = listOf(first.path, second.path) }
+        val item = ResourceItem("A", "Hook", "hook", "unused")
+
+        assertEquals(listOf(File(valid, "main.lua").absolutePath), manager.installedLuaHooks())
+        assertEquals(valid, manager.contextDirectory(item))
+        assertTrue(manager.uninstall(item))
+        assertFalse(valid.exists())
+        assertTrue(invalid.exists())
+        assertFalse(manager.isInstalled(item))
+    }
+
+    @Test
+    fun prefersNewHookCopyAndUninstallsBothRecognizedCopies() {
+        val hooks = temporaryFolder.newFolder("hooks")
+        val extras = temporaryFolder.newFolder("extras")
+        val current = writeHook(hooks, "A", "current.lua")
+        val legacy = writeHook(extras, "A", "legacy.lua")
+        val manager = ResourceManager().apply {
+            addonDirectory = extras.path
+            hookDirectories = listOf(hooks.path)
+        }
+        val item = ResourceItem("A", "Hook", "hook", "unused")
+
+        assertEquals(listOf(File(current, "current.lua").absolutePath), manager.installedLuaHooks())
+        assertEquals(current, manager.contextDirectory(item))
+        assertTrue(manager.uninstall(item))
+        assertFalse(current.exists())
+        assertFalse(legacy.exists())
+        assertEquals(emptyList<String>(), manager.installedLuaHooks())
+    }
 
     @Test
     fun discoversHookEntryPointsInIdOrderAcrossDirectories() {
