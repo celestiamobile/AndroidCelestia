@@ -255,6 +255,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/rendererfwd.h
         ${CELESTIA_SRC_DIR}/celrender/ringrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/ringrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/ringslice.h
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.cpp
