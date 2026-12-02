@@ -10,6 +10,7 @@
 #include "CelestiaJNI.h"
 #include <celengine/star.h>
 #include <celengine/univcoord.h>
+#include <fmt/format.h>
 
 extern "C"
 JNIEXPORT jlong JNICALL
@@ -23,5 +24,6 @@ extern "C"
 JNIEXPORT jstring JNICALL
 Java_space_celestia_celestia_Star_c_1getSpectralType(JNIEnv *env, jclass clazz, jlong pointer) {
     auto star = fromHandle<Star>(pointer);
-    return env->NewStringUTF(star->getSpectralType());
+    const auto spectralType = fmt::format("{}", star->getSpectralType());
+    return env->NewStringUTF(spectralType.c_str());
 }

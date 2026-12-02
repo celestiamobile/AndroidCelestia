@@ -84,6 +84,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celutil/filetype.cpp
         ${CELESTIA_SRC_DIR}/celutil/filetype.h
         ${CELESTIA_SRC_DIR}/celutil/flag.h
+        ${CELESTIA_SRC_DIR}/celutil/fmtutil.h
         ${CELESTIA_SRC_DIR}/celutil/formatnum.cpp
         ${CELESTIA_SRC_DIR}/celutil/formatnum.h
         ${CELESTIA_SRC_DIR}/celutil/fsutils.cpp
