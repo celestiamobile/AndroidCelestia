@@ -1,5 +1,6 @@
 package space.celestia.celestiafoundation.resource.model
 
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -13,6 +14,21 @@ import java.io.IOException
 class ResourceInstallationTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun respectsOptionalApiVersionBoundsFromItemMetadata() {
+        fun item(bounds: String = "") = Json.decodeFromString<ResourceItem>(
+            """{"id":"A","name":"Hook","item":"unused"$bounds}"""
+        )
+
+        assertTrue(item().supportsApiVersion(261200))
+        assertFalse(item(""","minVersion":261201""").supportsApiVersion(261200))
+        assertFalse(item(""","maxVersion":261199""").supportsApiVersion(261200))
+        val bounded = item(""","minVersion":261103,"maxVersion":261200""")
+        assertTrue(bounded.supportsApiVersion(261103))
+        assertTrue(bounded.supportsApiVersion(261200))
+        assertFalse(bounded.supportsApiVersion(261201))
+    }
 
     private fun writeHook(parent: File, id: String, mainScriptName: String = "main.lua"): File {
         val folder = File(parent, id).apply { mkdir() }

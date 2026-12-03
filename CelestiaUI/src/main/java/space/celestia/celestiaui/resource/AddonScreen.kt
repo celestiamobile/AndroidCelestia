@@ -66,6 +66,7 @@ sealed class AddonAlert {
     data object Uninstall: AddonAlert()
     data object UninstallFailed: AddonAlert()
     data object ObjectNotFound: AddonAlert()
+    data object Incompatible: AddonAlert()
     data class DownloadFailed(val message: String): AddonAlert()
 }
 
@@ -121,6 +122,19 @@ fun AddonScreen(
         if (newState is AddonState.None)
             installedAddonChecksum = null
         state = newState
+    }
+
+    fun startDownload(isUpdate: Boolean) {
+        if (!info.supportsApiVersion(AppCore.apiVersion())) {
+            alert = AddonAlert.Incompatible
+            return
+        }
+        val destination = File(context.cacheDir, info.id)
+        if (isUpdate)
+            viewModel.resourceManager.reinstall(info, destination)
+        else
+            viewModel.resourceManager.download(info, destination)
+        updateAddonState()
     }
 
     val scope = rememberCoroutineScope()
@@ -266,8 +280,7 @@ fun AddonScreen(
 
                 if (installedAddonChecksum != null && info.checksum != installedAddonChecksum) {
                     FilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = dropUnlessResumed {
-                        viewModel.resourceManager.reinstall(info, File(context.cacheDir, info.id))
-                        updateAddonState()
+                        startDownload(isUpdate = true)
                     }) {
                         Text(CelestiaString("Update", ""))
                     }
@@ -276,8 +289,7 @@ fun AddonScreen(
             FilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = dropUnlessResumed {
                 when (state) {
                     is AddonState.None -> {
-                        viewModel.resourceManager.download(info, File(context.cacheDir, info.id))
-                        updateAddonState()
+                        startDownload(isUpdate = false)
                     }
 
                     is AddonState.Downloading -> {
@@ -308,6 +320,13 @@ fun AddonScreen(
 
     alert?.let { content ->
         when (content) {
+            is AddonAlert.Incompatible -> {
+                SimpleAlertDialog(
+                    onDismissRequest = { alert = null },
+                    onConfirm = { alert = null },
+                    title = CelestiaString("This add-on is not compatible with this version of Celestia.", "")
+                )
+            }
             is AddonAlert.DownloadFailed -> {
                 SimpleAlertDialog(
                     onDismissRequest = { alert = null },
