@@ -8,10 +8,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -164,6 +166,7 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
         )
 
         if (showInteractionOverlay) {
+            val gestureArea = WindowInsets.systemGestures
             AndroidView(factory = { context ->
                 val view = View(context)
                 val interaction = CelestiaInteraction(
@@ -211,7 +214,12 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
                 viewInteraction = interaction
                 onInteractionViewReady(view)
                 return@AndroidView view
-            }, modifier = Modifier.fillMaxSize(), update = {})
+            }, modifier = Modifier.fillMaxSize(), update = {
+                viewInteraction?.gestureInsets = EdgeInsets(
+                    gestureArea.getLeft(density, layoutDirection), gestureArea.getTop(density),
+                    gestureArea.getRight(density, layoutDirection), gestureArea.getBottom(density)
+                )
+            })
 
             AnimatedVisibility(
                 visible = isControlViewVisible,

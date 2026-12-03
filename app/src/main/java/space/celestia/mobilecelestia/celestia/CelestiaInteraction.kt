@@ -11,9 +11,7 @@ package space.celestia.mobilecelestia.celestia
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.Resources
 import android.graphics.PointF
-import android.graphics.RectF
 import android.os.Build
 import android.text.method.MetaKeyKeyListener
 import android.util.Log
@@ -31,6 +29,7 @@ import space.celestia.celestia.Renderer
 import space.celestia.celestiaui.control.viewmodel.JoystickHandler
 import space.celestia.celestiaui.utils.PreferenceManager
 import space.celestia.mobilecelestia.celestia.viewmodel.RendererSettings
+import space.celestia.mobilecelestia.common.EdgeInsets
 import java.lang.ref.WeakReference
 import java.util.concurrent.Executor
 import kotlin.math.abs
@@ -107,7 +106,9 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
     private val isScrolling: Boolean
         get() = lastPoint != null
     private var canScroll = true
-    private var canInteract = true
+    private var startedInSystemGestureInset = false
+    var gestureInsets = EdgeInsets()
+    private val touchViewLocation = IntArray(2)
     private var isScaling = false
     private var isTransforming = false
     private var canScaleTransform = false
@@ -373,39 +374,15 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
                 return true
         }
 
-        if (!canInteract) {
-            // Enable interaction back when last finger is lifted
-            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)
-                canInteract = true
-            return true
-        }
-
-        // Check first finger location before proceed
+        // Classify the starting point once; a Back swipe quickly leaves the edge.
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            val point = PointF(event.x, event.y)
-
-            val density = Resources.getSystem().displayMetrics.density
-
-            var insetLeft = 16 * density
-            var insetTop = 16 * density
-            var insetRight = 16 * density
-            var insetBottom = 16 * density
-
-            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
-                v.rootWindowInsets.displayCutout?.let {
-                    insetLeft += it.safeInsetLeft
-                    insetTop += it.safeInsetTop
-                    insetRight += it.safeInsetRight
-                    insetBottom += it.safeInsetBottom
-                }
-            }
-
-            val interactionRect = RectF(insetLeft, insetTop, v.width - insetRight,  v.height - insetBottom)
-            if (!interactionRect.contains(point.x, point.y)) {
-                // interactionRect does not contain point, interaction blocked
-                canInteract = false
-                return true
-            }
+            v.getLocationInWindow(touchViewLocation)
+            val x = touchViewLocation[0] + event.x
+            val y = touchViewLocation[1] + event.y
+            val root = v.rootView
+            startedInSystemGestureInset = event.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER &&
+                (x < gestureInsets.left || x >= root.width - gestureInsets.right ||
+                    y < gestureInsets.top || y >= root.height - gestureInsets.bottom)
         }
 
         val wasTransforming = isTransforming || isScaling
@@ -436,9 +413,8 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             return true
         }
 
-        if ((event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) && isScrolling) {
-            // Last finger is lifted while scrolling
-            stopScrolling()
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            if (isScrolling) stopScrolling()
             return true
         }
 
@@ -566,6 +542,8 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
     }
 
     override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+        if (startedInSystemGestureInset && !canScaleTransform)
+            return false
         if (isScrolling)
             stopScrolling()
 
@@ -610,6 +588,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
 
     override fun onScroll(event1: MotionEvent?, event2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
         if (!canScroll) return false
+        if (startedInSystemGestureInset) return true
 
         if (event1 == null) {
             // https://developer.android.com/reference/android/view/GestureDetector.OnGestureListener#onScroll(android.view.MotionEvent,%20android.view.MotionEvent,%20float,%20float)
