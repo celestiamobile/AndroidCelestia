@@ -14,6 +14,7 @@
 #include <cstring>
 #include <filesystem>
 #include <mutex>
+#include <pthread.h>
 #include <epoxy/egl.h>
 #include <epoxy/gl.h>
 #include <swappy/swappyGL.h>
@@ -715,10 +716,9 @@ void *CelestiaRenderer::threadCallback(void *self)
     args.version = JNI_VERSION_1_6;
     args.name = nullptr;
     args.group = nullptr;
-    CelestiaRenderer::jvm->AttachCurrentThread(&newEnv, &args);
-
-    pthread_key_create(&javaEnvKey, nullptr);
-    pthread_setspecific(javaEnvKey, newEnv);
+    if (CelestiaRenderer::jvm->AttachCurrentThread(&newEnv, &args) != JNI_OK)
+        __android_log_assert(nullptr, LOG_TAG, "Could not attach renderer thread to JVM");
+    renderThreadEnv = newEnv;
 
     bool renderingEnabled = true;
 
@@ -850,6 +850,7 @@ void *CelestiaRenderer::threadCallback(void *self)
     renderer->destroy();
 
     // Detach
+    renderThreadEnv = nullptr;
     CelestiaRenderer::jvm->DetachCurrentThread();
     pthread_exit(nullptr);
 }

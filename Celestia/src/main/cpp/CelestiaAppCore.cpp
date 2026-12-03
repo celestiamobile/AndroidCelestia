@@ -8,8 +8,10 @@
 // of the License, or (at your option) any later version.
 
 #include "CelestiaSelection.h"
+#include <memory>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 #include <unistd.h>
 
@@ -75,7 +77,18 @@ jmethodID completionInitMethodID = nullptr;
 jclass timelinePhaseClz = nullptr;
 jmethodID timelinePhaseInitMethodID = nullptr;
 
-pthread_key_t javaEnvKey;
+static jmethodID systemAccessCallback = nullptr;
+static JavaVM *appVm = nullptr;
+thread_local JNIEnv *renderThreadEnv = nullptr;
+
+static void deleteGlobalRef(jobject object)
+{
+    JNIEnv *env = nullptr;
+    bool detached = appVm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) == JNI_EDETACHED;
+    if (detached && appVm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+    if (env) env->DeleteGlobalRef(object);
+    if (detached) appVm->DetachCurrentThread();
+}
 
 extern "C" {
 jint JNI_OnLoad(JavaVM *vm, void *reserved)
@@ -83,6 +96,11 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved)
     JNIEnv* env;
     if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK)
         return JNI_ERR;
+    appVm = vm;
+    auto appCore = env->FindClass("space/celestia/celestia/AppCore");
+    if (!appCore) return JNI_ERR;
+    systemAccessCallback = env->GetMethodID(appCore, "onSystemAccessRequested", "()I");
+    if (!systemAccessCallback) return JNI_ERR;
 
     stringClz = static_cast<jclass>(env->NewGlobalRef(env->FindClass("java/lang/String")));
 
@@ -175,13 +193,12 @@ public:
 
     ~AppCoreContextMenuHandler() override
     {
-        auto env = static_cast<JNIEnv *>(pthread_getspecific(javaEnvKey));
-        if (env && object) env->DeleteGlobalRef(object);
+        deleteGlobalRef(object);
     }
 
     void requestContextMenu(float x, float y, Selection sel) override
     {
-        auto env = static_cast<JNIEnv *>(pthread_getspecific(javaEnvKey));
+        auto env = renderThreadEnv;
         if (!env) return;
         env->CallVoidMethod(object, method, static_cast<jfloat>(x), static_cast<jfloat>(y), selectionAsJavaSelection(env, sel));
     }
@@ -198,13 +215,12 @@ public:
 
     ~AppCoreFatalErrorHandler() override
     {
-        auto env = static_cast<JNIEnv *>(pthread_getspecific(javaEnvKey));
-        if (env && object) env->DeleteGlobalRef(object);
+        deleteGlobalRef(object);
     }
 
     void fatalError(const std::string &message) override
     {
-        auto env = static_cast<JNIEnv *>(pthread_getspecific(javaEnvKey));
+        auto env = renderThreadEnv;
         if (!env) return;
         jstring str = env->NewStringUTF(message.c_str());
         env->CallVoidMethod(object, method, str);
@@ -243,17 +259,19 @@ Java_space_celestia_celestia_AppCore_c_1setContextMenuHandler(JNIEnv *env, jobje
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_space_celestia_celestia_AppCore_c_1setSystemAccessHandler(JNIEnv *env, jobject thiz, jlong ptr) {
+Java_space_celestia_celestia_AppCore_c_1setSystemAccessHandler(JNIEnv *env, jobject thiz, jlong ptr) try {
     auto core = fromHandle<CelestiaCore>(ptr);
-    static jmethodID systemAccessCallback = nullptr;
-    if (!systemAccessCallback)
-        systemAccessCallback = env->GetMethodID(env->GetObjectClass(thiz), "onSystemAccessRequested", "()I");
-    jobject globalRef = env->NewGlobalRef(thiz);
+    auto ref = env->NewGlobalRef(thiz);
+    if (!ref) return;
+    std::shared_ptr<std::remove_pointer_t<jobject>> globalRef(ref, deleteGlobalRef);
     core->setScriptSystemAccessHandler([globalRef](const std::string&){
-        auto env = static_cast<JNIEnv *>(pthread_getspecific(javaEnvKey));
+        auto env = renderThreadEnv;
         if (!env) return CelestiaCore::ScriptSystemAccessPolicy::Ask;
-        return static_cast<CelestiaCore::ScriptSystemAccessPolicy>(env->CallIntMethod(globalRef, systemAccessCallback));
+        return static_cast<CelestiaCore::ScriptSystemAccessPolicy>(env->CallIntMethod(globalRef.get(), systemAccessCallback));
     });
+} catch (const std::bad_alloc&) {
+    if (auto type = env->FindClass("java/lang/OutOfMemoryError"))
+        env->ThrowNew(type, "Could not install system access handler");
 }
 
 extern "C"

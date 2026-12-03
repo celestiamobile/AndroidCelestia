@@ -12,7 +12,6 @@
 
 #include <cstdint>
 #include <jni.h>
-#include <pthread.h>
 
 extern "C" {
 extern jclass stringClz;
@@ -62,8 +61,9 @@ extern jmethodID completionInitMethodID;
 extern jclass timelinePhaseClz;
 extern jmethodID timelinePhaseInitMethodID;
 
-extern pthread_key_t javaEnvKey;
 }
+
+extern thread_local JNIEnv *renderThreadEnv;
 
 template <typename T>
 inline T *fromHandle(jlong handle)
