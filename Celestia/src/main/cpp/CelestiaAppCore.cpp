@@ -243,6 +243,12 @@ Java_space_celestia_celestia_AppCore_c_1initGL(JNIEnv *env, jclass clazz) {
 }
 
 extern "C"
+JNIEXPORT jint JNICALL
+Java_space_celestia_celestia_AppCore_c_1apiVersion(JNIEnv *, jclass) {
+    return CelestiaCore::apiVersion();
+}
+
+extern "C"
 JNIEXPORT jlong JNICALL
 Java_space_celestia_celestia_AppCore_c_1init(JNIEnv *env, jclass clazz) {
     auto core = new CelestiaCore;

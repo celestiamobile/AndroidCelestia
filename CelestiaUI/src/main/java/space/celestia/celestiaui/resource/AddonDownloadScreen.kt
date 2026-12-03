@@ -32,7 +32,7 @@ private fun AddonDownloadMain(requestRunScript: (File) -> Unit, requestShareAddo
             .appendQueryParameter("supportsSafeArea", "true")
             .appendQueryParameter("theme", "dark")
             .appendQueryParameter("transparentBackground", "true")
-            .appendQueryParameter("api", "2")
+            .appendQueryParameter("api", AppCore.apiVersion().toString())
         if (viewModel.platform.flavor != null)
             builder = builder.appendQueryParameter("distribution", viewModel.platform.flavor)
         if (viewModel.purchaseManager.canUseInAppPurchase()) {
@@ -60,7 +60,7 @@ private fun AddonDownloadCategory(isLeaf: Boolean, categoryId: String, requestRu
             .appendQueryParameter("supportsSafeArea", "true")
             .appendQueryParameter("theme", "dark")
             .appendQueryParameter("transparentBackground", "true")
-            .appendQueryParameter("api", "2")
+            .appendQueryParameter("api", AppCore.apiVersion().toString())
         if (viewModel.platform.flavor != null)
             builder = builder.appendQueryParameter("distribution", viewModel.platform.flavor)
         builder = if (isLeaf)

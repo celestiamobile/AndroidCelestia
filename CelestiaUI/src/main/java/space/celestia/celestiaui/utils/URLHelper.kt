@@ -2,6 +2,7 @@ package space.celestia.celestiaui.utils
 
 import android.net.Uri
 import androidx.core.net.toUri
+import space.celestia.celestia.AppCore
 import space.celestia.celestiaui.di.Platform
 import space.celestia.celestiaui.purchase.PurchaseManager
 
@@ -18,7 +19,7 @@ class URLHelper {
                 .appendQueryParameter("supportsSafeArea", "true")
                 .appendQueryParameter("theme", "dark")
                 .appendQueryParameter("transparentBackground", "true")
-                .appendQueryParameter("api", "2")
+                .appendQueryParameter("api", AppCore.apiVersion().toString())
             if (platform.flavor != null)
                 builder = builder.appendQueryParameter("distribution", platform.flavor)
             if (shareable != null)
@@ -43,7 +44,7 @@ class URLHelper {
                 .appendQueryParameter("supportsSafeArea", "true")
                 .appendQueryParameter("theme", "dark")
                 .appendQueryParameter("transparentBackground", "true")
-                .appendQueryParameter("api", "2")
+                .appendQueryParameter("api", AppCore.apiVersion().toString())
             if (platform.flavor != null)
                 builder = builder.appendQueryParameter("distribution", platform.flavor)
             if (shareable != null)
@@ -62,7 +63,7 @@ class URLHelper {
                 .appendQueryParameter("theme", "dark")
                 .appendQueryParameter("transparentBackground", "true")
                 .appendQueryParameter("titleVisibility", "collapsed")
-                .appendQueryParameter("api", "2")
+                .appendQueryParameter("api", AppCore.apiVersion().toString())
             if (platform.flavor != null)
                 builder = builder.appendQueryParameter("distribution", platform.flavor)
             return builder.build()
@@ -77,7 +78,7 @@ class URLHelper {
                 .appendQueryParameter("platform", platform.name)
                 .appendQueryParameter("theme", "dark")
                 .appendQueryParameter("transparentBackground", "true")
-                .appendQueryParameter("api", "2")
+                .appendQueryParameter("api", AppCore.apiVersion().toString())
             if (platform.flavor != null)
                 builder = builder.appendQueryParameter("distribution", platform.flavor)
             if (purchaseManager.canUseInAppPurchase()) {

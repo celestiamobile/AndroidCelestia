@@ -276,6 +276,10 @@ public class AppCore {
         c_setPickTolerance(pointer, pickTolerance);
     }
 
+    public static int apiVersion() {
+        return c_apiVersion();
+    }
+
     public static boolean initGL() {
         return c_initGL();
     }
@@ -359,6 +363,7 @@ public class AppCore {
 
     private static native void c_setPickTolerance(long ptr, float pickTolerance);
 
+    private static native int c_apiVersion();
     private static native boolean c_initGL();
     private static native void c_chdir(String path);
 
