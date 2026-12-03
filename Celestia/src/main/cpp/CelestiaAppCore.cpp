@@ -31,6 +31,7 @@
 #include <fmt/format.h>
 
 #include <android/keycodes.h>
+#include "CelestiaHttp.h"
 
 jclass stringClz = nullptr;
 
@@ -101,6 +102,8 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved)
     if (!appCore) return JNI_ERR;
     systemAccessCallback = env->GetMethodID(appCore, "onSystemAccessRequested", "()I");
     if (!systemAccessCallback) return JNI_ERR;
+    if (!initCelestiaHttp(vm, env))
+        return JNI_ERR;
 
     stringClz = static_cast<jclass>(env->NewGlobalRef(env->FindClass("java/lang/String")));
 
@@ -371,6 +374,7 @@ Java_space_celestia_celestia_AppCore_c_1startSimulation(JNIEnv *env, jclass claz
         env->ReleaseStringUTFChars(config_file_name, c_str);
     }
 
+    core->setHttpRequestHandler(startCelestiaHttp);
     if (!core->initSimulation(configFile, extras, hooks, &watcher))
         return JNI_FALSE;
 

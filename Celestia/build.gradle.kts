@@ -90,5 +90,7 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.annotation)
+    implementation(libs.okhttp)
+    testImplementation(libs.junit)
     "mobileImplementation"(libs.androidx.games.frame.pacing)
 }
