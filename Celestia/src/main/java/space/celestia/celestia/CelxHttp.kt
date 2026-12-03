@@ -38,6 +38,12 @@ internal class CelxHttp private constructor() {
         @JvmField val error: ByteArray = byteArrayOf(),
     )
 
+    interface Download {
+        fun write(bytes: ByteArray, count: Int): Boolean
+        fun finish(): Boolean
+        fun release() {}
+    }
+
     private class Exchange(val bytes: Int, val fields: Int, val maxBody: Int) {
         var maskedStatus: Int? = null
         var expectedLength: Int? = null
@@ -145,7 +151,7 @@ internal class CelxHttp private constructor() {
     }
 
     private fun execute(
-        first: Request, deadline: Long, maxBody: Int, maxRedirects: Int, upstream: Dns,
+        first: Request, deadline: Long, maxBody: Int, maxRedirects: Int, upstream: Dns, download: Download?,
     ): Result {
         var request = first
         val exchange = first.tag(Exchange::class.java)!!
@@ -187,7 +193,14 @@ internal class CelxHttp private constructor() {
                         if (codings.isNotEmpty() && !codings.singleOrNull().equals("identity", true))
                             throw PolicyError("Unsupported HTTP response content encoding")
                     }
-                    val body = if (bodyless) byteArrayOf() else readBody(response.body, maxBody, exchange.expectedLength)
+                    val sink = download?.takeIf { status in 200..299 }
+                    val output = if (download == null && !bodyless) ByteArrayOutputStream() else null
+                    if (!bodyless) {
+                        readBody(response.body, maxBody, exchange.expectedLength) { bytes, count ->
+                            if (sink != null && !sink.write(bytes, count)) throw PolicyError("HTTP file write failed")
+                            output?.write(bytes, 0, count)
+                        }
+                    }
                     if (exchange.expectedLength != null && response.body.contentLength() < 0) {
                         // OkHttp doesn't know the frame ended; don't drain the persistent socket.
                         nextCall.cancel()
@@ -195,7 +208,9 @@ internal class CelxHttp private constructor() {
                     val trailers = if (noFraming || exchange.expectedLength != null) Headers.EMPTY else response.trailers()
                     exchange.check(wireHeaders, trailers)
                     exchange.check(headers, trailers)
-                    return Result(status, copyHeaders(headers, trailers), body)
+                    if (sink != null && !sink.finish()) throw PolicyError("HTTP file finalization failed")
+                    if (download != null && deadline - System.nanoTime() <= 0) throw PolicyError("HTTP timeout")
+                    return Result(status, copyHeaders(headers, trailers), output?.toByteArray() ?: byteArrayOf())
                 }
             }
         }
@@ -238,25 +253,27 @@ internal class CelxHttp private constructor() {
             return length
         }
 
-        private fun readBody(stream: ResponseBody, maxBody: Int, expected: Int?): ByteArray {
+        private inline fun readBody(
+            stream: ResponseBody, maxBody: Int, expected: Int?, consume: (ByteArray, Int) -> Unit,
+        ) {
             if (stream.contentLength() > maxBody) throw PolicyError("HTTP body too large")
-            if (expected != null) {
-                val source = stream.source()
-                val bytes = source.readByteArray(expected.toLong())
-                // Reject already buffered excess, but never probe the wire past the declared length.
-                if (source.buffer.size > 0) throw PolicyError("HTTP body exceeds Content-Length")
-                return bytes
-            }
-            val out = ByteArrayOutputStream()
             val buffer = ByteArray(8192)
-            val input = stream.byteStream()
-            while (true) {
-                val remaining = maxBody - out.size()
-                val count = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining + 1L).toInt())
-                if (count < 0) return out.toByteArray()
+            val source = stream.source()
+            var total = 0
+            while (total != expected) {
+                val remaining = maxBody - total
+                val wanted = expected?.let { (it - total).toLong() } ?: (remaining + 1L)
+                val count = source.read(buffer, 0, minOf(buffer.size.toLong(), wanted).toInt())
+                if (count < 0) {
+                    if (expected != null) throw PolicyError("Incomplete HTTP body")
+                    return
+                }
                 if (count > remaining) throw PolicyError("HTTP body too large")
-                out.write(buffer, 0, count)
+                consume(buffer, count)
+                total += count
             }
+            // Reject already buffered excess, but never probe the wire past the declared length.
+            if (source.buffer.size > 0) throw PolicyError("HTTP body exceeds Content-Length")
         }
 
         private fun checkedUrl(text: String, base: HttpUrl?): HttpUrl {
@@ -278,13 +295,28 @@ internal class CelxHttp private constructor() {
             return url
         }
 
-        @JvmStatic @JvmOverloads fun start(
+        @JvmStatic private external fun writeDownload(id: Long, bytes: ByteArray?, count: Int): Boolean
+        @JvmStatic private external fun releaseDownload(id: Long)
+
+        @JvmStatic fun startNative(
             url: ByteArray, method: ByteArray, headers: Array<ByteArray>, body: ByteArray,
             timeoutMs: Long, maxBody: Int, maxRedirects: Int, maxHeaderBytes: Int, maxHeaders: Int,
-            upstream: Dns = Dns.SYSTEM,
+            downloadId: Long, maxDownload: Int,
+        ) = start(url, method, headers, body, timeoutMs, maxBody, maxRedirects, maxHeaderBytes, maxHeaders,
+            download = if (downloadId == 0L) null else object : Download {
+                override fun write(bytes: ByteArray, count: Int) = writeDownload(downloadId, bytes, count)
+                override fun finish() = writeDownload(downloadId, null, 0)
+                override fun release() = releaseDownload(downloadId)
+            }, maxDownload = maxDownload)
+
+        fun start(
+            url: ByteArray, method: ByteArray, headers: Array<ByteArray>, body: ByteArray,
+            timeoutMs: Long, maxBody: Int, maxRedirects: Int, maxHeaderBytes: Int, maxHeaders: Int,
+            upstream: Dns = Dns.SYSTEM, download: Download? = null, maxDownload: Int = maxBody,
         ): CelxHttp {
             val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
             val handle = CelxHttp()
+            val limit = if (download == null) maxBody else maxDownload
             val work = FutureTask {
                 val response = try {
                     val verb = method.decodeToString(throwOnInvalidSequence = true)
@@ -301,7 +333,7 @@ internal class CelxHttp private constructor() {
                         .url(checkedUrl(url.decodeToString(throwOnInvalidSequence = true), null))
                         .method(verb, payload)
                         .header("Accept-Encoding", "identity")
-                        .tag(Exchange::class.java, Exchange(maxHeaderBytes, maxHeaders, maxBody))
+                        .tag(Exchange::class.java, Exchange(maxHeaderBytes, maxHeaders, limit))
                     var callerConnection = false
                     for (i in headers.indices step 2) {
                         val name = headers[i].decodeToString(throwOnInvalidSequence = true)
@@ -324,7 +356,7 @@ internal class CelxHttp private constructor() {
                     }
                     // This client does not reuse connections.
                     if (!callerConnection) builder.header("Connection", "close")
-                    handle.execute(builder.build(), deadline, maxBody, maxRedirects, upstream)
+                    handle.execute(builder.build(), deadline, limit, maxRedirects, upstream, download)
                 } catch (e: HeaderOnly) {
                     e.result
                 } catch (e: Exception) {
@@ -335,6 +367,8 @@ internal class CelxHttp private constructor() {
                         else -> "HTTP request failed"
                     }.encodeToByteArray()
                     Result(error = message.copyOf(minOf(message.size, maxBody)))
+                } finally {
+                    download?.release()
                 }
                 synchronized(handle) {
                     handle.task = null

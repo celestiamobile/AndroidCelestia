@@ -33,8 +33,10 @@ class CelxHttpTest {
         url: String, verb: String = "GET", headers: List<String> = emptyList(),
         body: ByteArray = byteArrayOf(), timeout: Long = 5000, cap: Int = 1024,
         redirects: Int = 5, headerBytes: Int = 65536, fields: Int = 256,
+        download: CelxHttp.Download? = null, maxDownload: Int = cap,
     ) = CelxHttp.start(url.encodeToByteArray(), verb.encodeToByteArray(),
-        headers.map { it.encodeToByteArray() }.toTypedArray(), body, timeout, cap, redirects, headerBytes, fields)
+        headers.map { it.encodeToByteArray() }.toTypedArray(), body, timeout, cap, redirects, headerBytes, fields,
+        download = download, maxDownload = maxDownload)
 
     private fun await(request: CelxHttp, seconds: Long = 8): CelxHttp.Result {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds)
@@ -52,6 +54,68 @@ class CelxHttpTest {
         assertEquals(0, result.status)
         assertTrue(result.error.isNotEmpty())
         assertEquals(0, result.body.size)
+    }
+
+    private class Sink(val allowWrite: Boolean = true, val allowFinish: Boolean = true) : CelxHttp.Download {
+        val data = ByteArrayOutputStream()
+        var finishes = 0
+        var largestWrite = 0
+        override fun write(bytes: ByteArray, count: Int): Boolean {
+            largestWrite = maxOf(largestWrite, count)
+            data.write(bytes, 0, count)
+            return allowWrite
+        }
+        override fun finish(): Boolean {
+            finishes++
+            return allowFinish
+        }
+    }
+
+    @Test fun downloadsStreamWithinASeparateCapAndOnlyFinishSuccessfulResponses() {
+        val payload = ByteArray(64037) { (it * 17).toByte() }
+        val base = server { exchange ->
+            val status = exchange.requestURI.path.drop(1).toInt()
+            exchange.responseHeaders.add("X-Example", "value")
+            exchange.sendResponseHeaders(status, if (status == 204) -1 else payload.size.toLong())
+            if (status != 204) exchange.responseBody.write(payload)
+        }
+        for (status in listOf(200, 204, 404)) {
+            val sink = Sink()
+            val response = await(start("$base/$status", download = sink, maxDownload = payload.size))
+            assertEquals(status, response.status)
+            assertTrue(response.headers.any { it.decodeToString() == "value" })
+            assertTrue(response.body.isEmpty() && response.error.isEmpty())
+            assertEquals(if (status == 404) 0 else 1, sink.finishes)
+            assertArrayEquals(if (status == 200) payload else byteArrayOf(), sink.data.toByteArray())
+            assertTrue(sink.largestWrite <= 8192)
+        }
+        val oversized = Sink()
+        failed(await(start("$base/200", download = oversized, maxDownload = payload.size - 1)))
+        assertEquals(0, oversized.largestWrite)
+        assertEquals(0, oversized.finishes)
+        for (sink in listOf(Sink(allowWrite = false), Sink(allowFinish = false))) {
+            failed(await(start("$base/200", download = sink, maxDownload = payload.size)))
+            assertEquals(if (sink.allowWrite) 1 else 0, sink.finishes)
+        }
+    }
+
+    @Test fun downloadsNeverFinishTruncatedOrUnboundedOverflowResponses() {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { listener ->
+            for (framing in listOf("", "Content-Length: 8194\r\n")) {
+                val sink = Sink()
+                val limit = if (framing.isEmpty()) 8192 else 8194
+                val request = start("http://127.0.0.1:${listener.localPort}", download = sink, maxDownload = limit)
+                listener.accept().use { socket ->
+                    val reader = socket.getInputStream().bufferedReader()
+                    while (!reader.readLine().isNullOrEmpty()) { }
+                    socket.getOutputStream().write("HTTP/1.1 200 OK\r\n${framing}\r\n".toByteArray())
+                    socket.getOutputStream().write(ByteArray(8193))
+                }
+                failed(await(request))
+                assertEquals(0, sink.finishes)
+                assertTrue(sink.data.size() in 1..limit)
+            }
+        }
     }
 
     @Test fun redirectsPreserveBinaryBodyAndSameOriginHeadersWithoutSavingCookies() {
