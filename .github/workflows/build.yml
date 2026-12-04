@@ -104,8 +104,8 @@ jobs:
       - name: Install Dependencies
         run: sudo apt update && sudo apt install -y gettext gperf imagemagick wget
 
-      - name: Install Sentry-CLI
-        run: curl -sL https://sentry.io/get-cli/ | sh
+      - name: Install Sentry CLI
+        run: curl -fsSL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION=3.8.2 sh
 
       - name: Checkout Branch
         if: github.event_name != 'pull_request'
