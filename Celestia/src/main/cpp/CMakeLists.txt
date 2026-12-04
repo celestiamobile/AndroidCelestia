@@ -147,6 +147,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_gl.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_http.cpp
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_hud.cpp
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_hud.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_internal.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_misc.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_misc.h
