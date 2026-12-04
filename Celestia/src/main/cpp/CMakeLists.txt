@@ -149,6 +149,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_http.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_hud.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_hud.h
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_video.cpp
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_video.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_internal.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_misc.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_misc.h
@@ -437,6 +439,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/urlmanager.h
         ${CELESTIA_SRC_DIR}/celengine/videooverlay.cpp
         ${CELESTIA_SRC_DIR}/celengine/videooverlay.h
+        ${CELESTIA_SRC_DIR}/celengine/videoplayback.h
         ${CELESTIA_SRC_DIR}/celengine/viewporteffect.cpp
         ${CELESTIA_SRC_DIR}/celengine/viewporteffect.h
         ${CELESTIA_SRC_DIR}/celengine/virtualtex.cpp
