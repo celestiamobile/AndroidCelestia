@@ -515,6 +515,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_JNI_DIR}/CelestiaObserver.cpp
         ${CELESTIA_JNI_DIR}/CelestiaDestination.cpp
         ${CELESTIA_JNI_DIR}/CelestiaFont.cpp
+        ${CELESTIA_JNI_DIR}/CelestiaNativeFonts.cpp
         )
 
 if (FLAVOR STREQUAL "mobile")
@@ -640,6 +641,7 @@ target_link_libraries(
         ffmpeg
         EGL
         android
+        dl
         ${log-lib} )
 
 if (FLAVOR STREQUAL "mobile")

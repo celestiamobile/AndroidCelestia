@@ -113,7 +113,7 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
         }
 
         // Prepare renderer
-        if (!viewModel.appCore.startRenderer(viewModel.rendererSettings.enableSRGBRendering, viewModel.rendererSettings.shadowMapSize, if (viewModel.rendererSettings.enableMultisample) 4 else 1)) {
+        if (!viewModel.appCore.startRenderer(viewModel.rendererSettings.enableSRGBRendering, viewModel.rendererSettings.shadowMapSize, if (viewModel.rendererSettings.enableMultisample) 4 else 1, viewModel.featureFlags.systemFonts)) {
             viewModel.appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
             return false
         }

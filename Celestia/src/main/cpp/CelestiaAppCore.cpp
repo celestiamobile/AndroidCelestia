@@ -32,6 +32,7 @@
 
 #include <android/keycodes.h>
 #include "CelestiaHttp.h"
+#include "CelestiaSystemFonts.h"
 
 jclass stringClz = nullptr;
 
@@ -297,8 +298,9 @@ Java_space_celestia_celestia_AppCore_c_1setFatalErrorHandler(JNIEnv *env, jobjec
 extern "C"
 JNIEXPORT jboolean JNICALL
 Java_space_celestia_celestia_AppCore_c_1startRenderer(JNIEnv *env, jclass clazz,
-                                                                 jlong ptr, jboolean srgb_rendering, jint shadow_map_size, jint samples) {
+                                                                 jlong ptr, jboolean srgb_rendering, jint shadow_map_size, jint samples, jboolean system_fonts) {
     auto core = fromHandle<CelestiaCore>(ptr);
+    core->setFontProvider(system_fonts == JNI_TRUE ? createAndroidNativeFontProvider() : nullptr);
 
     if (!core->initRenderer(celestia::engine::TextureResolution::medres, srgb_rendering == JNI_TRUE,
                             samples > 1 ? static_cast<unsigned int>(samples) : 1u))
