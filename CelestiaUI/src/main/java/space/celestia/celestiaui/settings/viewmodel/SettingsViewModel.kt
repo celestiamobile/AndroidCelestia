@@ -23,6 +23,7 @@ import space.celestia.celestiaui.di.ApplicationId
 import space.celestia.celestiaui.di.CoreSettings
 import space.celestia.celestiaui.purchase.PurchaseManager
 import space.celestia.celestiaui.pushnotification.PushNotificationRegistrar
+import space.celestia.celestiaui.resource.model.FeatureFlags
 import space.celestia.celestiaui.utils.PreferenceManager
 import java.util.concurrent.Executor
 import javax.inject.Inject
@@ -43,11 +44,24 @@ sealed class Page {
 }
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(val appCore: AppCore, val executor: Executor, @param:AppSettings val appSettings: PreferenceManager, @param:AppSettingsNoBackup val appSettingsNoBackup: PreferenceManager, @param:CoreSettings val coreSettings: PreferenceManager, val purchaseManager: PurchaseManager, val defaultFilePaths: FilePaths, @param:ApplicationId val applicationId: String, val settingsEntryProvider: SettingsEntryProvider, val pushNotificationRegistrar: PushNotificationRegistrar) : ViewModel() {
+class SettingsViewModel @Inject constructor(val appCore: AppCore, val executor: Executor, @param:AppSettings val appSettings: PreferenceManager, @param:AppSettingsNoBackup val appSettingsNoBackup: PreferenceManager, @param:CoreSettings val coreSettings: PreferenceManager, val purchaseManager: PurchaseManager, val defaultFilePaths: FilePaths, @param:ApplicationId val applicationId: String, val settingsEntryProvider: SettingsEntryProvider, val pushNotificationRegistrar: PushNotificationRegistrar, val featureFlags: FeatureFlags) : ViewModel() {
     val backStack = mutableStateListOf<Page>(Page.Home)
     val visibilityRevision = mutableIntStateOf(0)
 
     fun refreshSettingVisibility() {
         visibilityRevision.intValue += 1
+    }
+
+    fun setBooleanSetting(item: SettingsSwitchItem, newValue: Boolean): Boolean {
+        val rolloutDisabled = item.key == SettingsKey.EnableInteractionInertia.valueString &&
+            !featureFlags.interactionInertia
+        val effectiveValue = newValue && !rolloutDisabled
+        if (!item.volatile && !rolloutDisabled)
+            coreSettings[PreferenceManager.CustomKey(item.key)] = if (newValue) "1" else "0"
+        refreshSettingVisibility()
+        executor.execute {
+            appCore.setBooleanValueForField(item.key, effectiveValue)
+        }
+        return effectiveValue
     }
 }

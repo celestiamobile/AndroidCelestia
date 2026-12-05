@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
@@ -143,6 +145,21 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
         }
     }
 
+    DisposableEffect(lifeCycleOwner, viewInteraction) {
+        val interaction = viewInteraction
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) {
+                stopZoom()
+                interaction?.cancelInteraction()
+            }
+        }
+        lifeCycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifeCycleOwner.lifecycle.removeObserver(observer)
+            interaction?.cancelInteraction()
+        }
+    }
+
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
 
@@ -168,7 +185,6 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
         if (showInteractionOverlay) {
             val gestureArea = WindowInsets.systemGestures
             AndroidView(factory = { context ->
-                val view = View(context)
                 val interaction = CelestiaInteraction(
                     context = context,
                     appCore = viewModel.appCore,
@@ -180,6 +196,23 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
                     canAcceptKeyEvents = canAcceptKeyEvents,
                     showMenu = showMenu
                 )
+                val view = object : View(context) {
+                    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+                        super.onWindowFocusChanged(hasWindowFocus)
+                        if (!hasWindowFocus) interaction.cancelInteraction()
+                    }
+
+                    @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
+                    override fun onPointerCaptureChange(hasCapture: Boolean) {
+                        super.onPointerCaptureChange(hasCapture)
+                        if (!hasCapture) interaction.cancelPointerCapture()
+                    }
+
+                    override fun onDetachedFromWindow() {
+                        interaction.cancelInteraction()
+                        super.onDetachedFromWindow()
+                    }
+                }
 
                 // All interaction listeners on the container - no need for GL view reference
                 @Suppress("ClickableViewAccessibility")

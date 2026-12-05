@@ -137,6 +137,7 @@ enum class SettingsKey : PreferenceManager.Key {
     EnableReverseWheel,
     EnableRayBasedDragging,
     EnableFocusZooming,
+    EnableInteractionInertia,
     EnableAlignCameraToSurfaceOnLand,
     SeparateRayleighMieScaleHeights,
     SceneMSAA,
@@ -292,6 +293,7 @@ enum class SettingsKey : PreferenceManager.Key {
             EnableReverseWheel -> CelestiaString("Reverse Mouse Wheel", "")
             EnableRayBasedDragging -> CelestiaString("Ray-Based Dragging", "")
             EnableFocusZooming -> CelestiaString("Focus Zooming", "")
+            EnableInteractionInertia -> CelestiaString("Interaction Inertia", "")
             EnableAlignCameraToSurfaceOnLand -> CelestiaString("Align to Surface on Landing", "Option to align camera to surface when landing")
             SeparateRayleighMieScaleHeights -> CelestiaString("Separate Rayleigh and Mie Scale Heights", "Atmosphere rendering quality setting")
             TimeZone -> CelestiaString("Time Zone", "")
@@ -445,6 +447,7 @@ enum class SettingsKey : PreferenceManager.Key {
                 EnableReverseWheel,
                 EnableRayBasedDragging,
                 EnableFocusZooming,
+                EnableInteractionInertia,
                 EnableAlignCameraToSurfaceOnLand,
                 SeparateRayleighMieScaleHeights,
                 SceneMSAA,

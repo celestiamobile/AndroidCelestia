@@ -148,24 +148,12 @@ private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel
             when (item.representation) {
                 SettingsSwitchItem.Representation.Switch -> {
                     SwitchRow(primaryText = item.name, secondaryText = item.subtitle, checked = on, onCheckedChange = { newValue ->
-                        on = newValue
-                        if (!item.volatile)
-                            viewModel.coreSettings[PreferenceManager.CustomKey(item.key)] = if (newValue) "1" else "0"
-                        viewModel.refreshSettingVisibility()
-                        scope.launch(viewModel.executor.asCoroutineDispatcher()) {
-                            viewModel.appCore.setBooleanValueForField(item.key, newValue)
-                        }
+                        on = viewModel.setBooleanSetting(item, newValue)
                     })
                 }
                 SettingsSwitchItem.Representation.Checkmark -> {
                     CheckboxRow(primaryText = item.name, secondaryText = item.subtitle, checked = on, onCheckedChange = { newValue ->
-                        on = newValue
-                        if (!item.volatile)
-                            viewModel.coreSettings[PreferenceManager.CustomKey(item.key)] = if (newValue) "1" else "0"
-                        viewModel.refreshSettingVisibility()
-                        scope.launch(viewModel.executor.asCoroutineDispatcher()) {
-                            viewModel.appCore.setBooleanValueForField(item.key, newValue)
-                        }
+                        on = viewModel.setBooleanSetting(item, newValue)
                     })
                 }
             }

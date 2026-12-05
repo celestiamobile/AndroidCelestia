@@ -584,6 +584,19 @@ static int convert_joystick_button(jint key)
 
 extern "C"
 JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1interactionUpdate(JNIEnv *, jclass, jlong ptr, jint phase, jdouble timestamp, jdouble inputAge) {
+    fromHandle<CelestiaCore>(ptr)->interactionUpdate(static_cast<CelestiaCore::InteractionPhase>(phase), timestamp, inputAge);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1mouseButtonCancel(JNIEnv *, jclass, jlong ptr,
+                                                       jint buttons, jfloat x, jfloat y, jint modifiers) {
+    fromHandle<CelestiaCore>(ptr)->mouseButtonCancel(x, y, convert_modifier_to_celestia_modifier(buttons, modifiers));
+}
+
+extern "C"
+JNIEXPORT void JNICALL
 Java_space_celestia_celestia_AppCore_c_1mouseButtonUp(JNIEnv *env, jclass clazz,
                                                                  jlong ptr,
                                                                  jint buttons, jfloat x,
@@ -1108,6 +1121,7 @@ Java_space_celestia_celestia_AppCore_c_1setEnable##flag (JNIEnv *env, jclass cla
 INTERACTIONMETHODS(ReverseWheel)
 INTERACTIONMETHODS(RayBasedDragging)
 INTERACTIONMETHODS(FocusZooming)
+INTERACTIONMETHODS(InteractionInertia)
 
 #define OBSERVERMETHODS(flag) extern "C" JNIEXPORT jboolean JNICALL \
 Java_space_celestia_celestia_AppCore_c_1getEnable##flag (JNIEnv *env, jclass clazz, jlong pointer) { \

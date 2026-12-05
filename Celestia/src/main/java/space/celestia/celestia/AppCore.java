@@ -31,6 +31,11 @@ public class AppCore {
     public static final int CONTROL_KEY             = 0x10;
     public static final int TOUCH                   = 0x40;
 
+    public static final int INTERACTION_BEGIN  = 0;
+    public static final int INTERACTION_UPDATE = 1;
+    public static final int INTERACTION_END    = 2;
+    public static final int INTERACTION_CANCEL = 3;
+
     public static final int JOYSTICK_AXIS_X         = 0;
     public static final int JOYSTICK_AXIS_Y         = 1;
     public static final int JOYSTICK_AXIS_Z         = 2;
@@ -205,6 +210,19 @@ public class AppCore {
         c_mouseButtonUp(pointer, buttons, point.x, point.y, modifiers);
     }
 
+    public void mouseButtonCancel(int buttons, @NonNull PointF point, int modifiers) {
+        c_mouseButtonCancel(pointer, buttons, point.x, point.y, modifiers);
+    }
+
+    public void interactionUpdate(int phase, double timestamp) {
+        interactionUpdate(phase, timestamp, 0.0);
+    }
+
+    // inputAge includes queue delay; timestamp and age must use the input's monotonic clock.
+    public void interactionUpdate(int phase, double timestamp, double inputAge) {
+        c_interactionUpdate(pointer, phase, timestamp, inputAge);
+    }
+
     public void mouseButtonDown(int buttons, @NonNull PointF point, int modifiers) {
         c_mouseButtonDown(pointer, buttons, point.x, point.y, modifiers);
     }
@@ -345,6 +363,8 @@ public class AppCore {
     private static native int c_getTextEnterMode(long ptr);
 
     private static native void c_mouseButtonUp(long ptr, int buttons, float x, float y, int modifiers);
+    private static native void c_mouseButtonCancel(long ptr, int buttons, float x, float y, int modifiers);
+    private static native void c_interactionUpdate(long ptr, int phase, double timestamp, double inputAge);
     private static native void c_mouseButtonDown(long ptr, int buttons, float x, float y, int modifiers);
     private static native void c_mouseMove(long ptr, int buttons, float x, float y, int modifiers);
     private static native void c_mouseWheel(long ptr, float motion, int modifiers);
@@ -1100,6 +1120,11 @@ public class AppCore {
     public void setEnableRayBasedDragging(boolean value) { c_setEnableRayBasedDragging(pointer, value); }
     private static native void c_setEnableRayBasedDragging(long pointer, boolean value);
     private native boolean c_getEnableRayBasedDragging(long pointer);
+
+    public boolean getEnableInteractionInertia() { return c_getEnableInteractionInertia(pointer); }
+    public void setEnableInteractionInertia(boolean value) { c_setEnableInteractionInertia(pointer, value); }
+    private static native void c_setEnableInteractionInertia(long pointer, boolean value);
+    private native boolean c_getEnableInteractionInertia(long pointer);
 
     public boolean getEnableFocusZooming() { return c_getEnableFocusZooming(pointer); }
     public void setEnableFocusZooming(boolean value) { c_setEnableFocusZooming(pointer, value); }

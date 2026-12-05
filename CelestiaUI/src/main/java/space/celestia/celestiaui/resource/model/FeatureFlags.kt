@@ -11,5 +11,6 @@ package space.celestia.celestiaui.resource.model
 
 data class FeatureFlags(
     val dummy: Boolean = false,
-    val systemFonts: Boolean = false
+    val systemFonts: Boolean = false,
+    val interactionInertia: Boolean = false
 )

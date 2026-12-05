@@ -112,6 +112,9 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
             }
         }
 
+        // Keep inertia off until readSettings applies the rollout and saved preference.
+        viewModel.appCore.enableInteractionInertia = false
+
         // Prepare renderer
         if (!viewModel.appCore.startRenderer(viewModel.rendererSettings.enableSRGBRendering, viewModel.rendererSettings.shadowMapSize, if (viewModel.rendererSettings.enableMultisample) 4 else 1, viewModel.featureFlags.systemFonts)) {
             viewModel.appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
@@ -225,6 +228,9 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.renderer.resume()
             } else if (event == Lifecycle.Event.ON_PAUSE) {
+                viewModel.executor.execute {
+                    viewModel.appCore.interactionUpdate(AppCore.INTERACTION_CANCEL, 0.0)
+                }
                 viewModel.renderer.pause()
             }
         }

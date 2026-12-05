@@ -124,9 +124,11 @@ import space.celestia.celestiaui.info.model.CelestiaContinuousAction
 import space.celestia.celestiaui.info.model.perform
 import space.celestia.celestiaui.purchase.PurchaseManager
 import space.celestia.celestiaui.pushnotification.PushNotificationRegistrar
+import space.celestia.celestiaui.resource.model.FeatureFlags
 import space.celestia.celestiaui.resource.model.FeatureFlagsManager
 import space.celestia.celestiaui.resource.model.ResourceAPIService
 import space.celestia.celestiaui.settings.viewmodel.SettingsKey
+import space.celestia.celestiaui.settings.viewmodel.interactionInertiaEnabled
 import space.celestia.celestiaui.tool.ToolScreen
 import space.celestia.celestiaui.tool.viewmodel.ToolPage
 import space.celestia.celestiaui.utils.AppStatusReporter
@@ -212,6 +214,9 @@ class MainActivity : AppCompatActivity(),
 
     @Inject
     lateinit var featureFlagsManager: FeatureFlagsManager
+
+    @Inject
+    lateinit var featureFlags: FeatureFlags
 
     @Inject
     lateinit var purchaseManager: PurchaseManager
@@ -960,6 +965,10 @@ class MainActivity : AppCompatActivity(),
             if (cus != null)
                 doubles[key.valueString] = cus
         }
+
+        // Apply the rollout policy after defaults without overwriting the user's preference.
+        bools[SettingsKey.EnableInteractionInertia.valueString] =
+            featureFlags.interactionInertiaEnabled(coreSettings[SettingsKey.EnableInteractionInertia])
 
         for ((key, value) in bools) {
             appCore.setBooleanValueForField(key, value)

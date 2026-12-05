@@ -36,6 +36,7 @@ import space.celestia.celestiaui.settings.viewmodel.commonRendererItems
 import space.celestia.celestiaui.settings.viewmodel.outputRenderingItem
 import space.celestia.celestiaui.settings.viewmodel.rendererQualityItem
 import space.celestia.celestiaui.settings.viewmodel.settingUnmarkAllID
+import space.celestia.celestiaui.settings.viewmodel.visibleWhen
 import space.celestia.celestiaui.utils.CelestiaString
 import space.celestia.celestiaui.utils.PreferenceManager
 
@@ -307,6 +308,7 @@ private val staticAdvancedItems: List<SettingsItem> = listOf(
                     SettingsSwitchItem(SettingsKey.EnableReverseWheel, representation = SettingsSwitchItem.Representation.Switch),
                     SettingsSwitchItem(SettingsKey.EnableRayBasedDragging, subtitle = CelestiaString("Dragging behavior based on change of pick rays instead of screen coordinates", ""), representation = SettingsSwitchItem.Representation.Switch),
                     SettingsSwitchItem(SettingsKey.EnableFocusZooming, subtitle = CelestiaString("Zooming behavior keeping the original focus location on screen", ""), representation = SettingsSwitchItem.Representation.Switch),
+                    SettingsSwitchItem(SettingsKey.EnableInteractionInertia, representation = SettingsSwitchItem.Representation.Switch, subtitle = CelestiaString("Continue camera movement after releasing a drag", "")).visibleWhen { it.featureFlags.interactionInertia },
                     SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.TwoFingerPanAndRotation, displayName = CelestiaString("Two-Finger Rotation and Pan", ""), true, subtitle = CelestiaString("Rotate and pan with two fingers. Pinch zoom remains enabled.", "")),
                     SettingsPreferenceSliderItem(PreferenceManager.PredefinedKey.PickSensitivity, displayName = CelestiaString("Sensitivity", "Setting for sensitivity for selecting an object"), subtitle = CelestiaString("Sensitivity for object selection", "Notes for the sensitivity setting"), minValue = 1.0, maxValue = 20.0, defaultValue = 10.0),
                     SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.ContextMenu, displayName = CelestiaString("Context Menu", "Settings for whether context menu is enabled"), true, subtitle = CelestiaString("Context menu by long press or context click", "Description for how a context menu is triggered")),
