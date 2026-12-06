@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 env:
-  DEPENDENCY_VERSION: '1.0.112'
+  DEPENDENCY_VERSION: '1.0.118'
   CONTENT_COMMIT_HASH: '0b660212e7005be63f683598dfc55a862f9eddcb'
 
 jobs:
