@@ -47,7 +47,7 @@ enum class ToolbarAction : Serializable {
                 Browse -> CelestiaString("Star Browser", "")
                 Favorite -> CelestiaString("Favorites", "Favorites (currently bookmarks and scripts)")
                 Setting -> CelestiaString("Settings", "")
-                Home -> CelestiaString("Home (Sol)", "Home object, sun.")
+                Home -> CelestiaString("Home", "Configured home object")
                 Event -> CelestiaString("Eclipse Finder", "")
                 Addons -> CelestiaString("Installed Add-ons", "Open a page for managing installed add-ons")
                 Download -> CelestiaString("Get Add-ons", "Open webpage for downloading add-ons")

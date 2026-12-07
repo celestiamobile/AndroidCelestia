@@ -41,7 +41,7 @@ enum class CelestiaAction(val value: Int) : Serializable {
                 CurrentTime -> CelestiaString("Current Time", "")
                 SyncOrbit -> CelestiaString("Sync Orbit", "")
                 CancelScript -> CelestiaString("Cancel Script", "")
-                Home -> CelestiaString("Home (Sol)", "Home object, sun.")
+                Home -> CelestiaString("Home", "Configured home object")
                 Reverse -> CelestiaString("Reverse Time", "")
                 Center -> CelestiaString("Center", "Center an object")
                 Slower -> CelestiaString("Slower", "Make time go more slowly")
