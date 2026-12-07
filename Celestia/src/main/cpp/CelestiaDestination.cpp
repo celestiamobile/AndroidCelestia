@@ -19,20 +19,19 @@ Java_space_celestia_celestia_AppCore_c_1getDestinations(JNIEnv *env,
                                                                    jobject clazz,
                                                                    jlong pointer) {
     auto core = fromHandle<CelestiaCore>(pointer);
-    const DestinationList *destionations = core->getDestinations();
-    int count = destionations ? destionations->size() : 0;
+    auto destinations = core->getDestinations();
+    int count = static_cast<int>(destinations.size());
     jobject array = env->NewObject(alClz, aliMethodID, count);
-    for (int i = 0; i < count; ++i)
+    for (const auto& destination : destinations)
     {
-        Destination *destination = destionations->at(i);
-        jstring name = env->NewStringUTF(destination->name.c_str());
-        jstring target = env->NewStringUTF(destination->target.c_str());
-        jstring description = env->NewStringUTF(destination->description.c_str());
+        jstring name = env->NewStringUTF(destination.name.c_str());
+        jstring target = env->NewStringUTF(destination.target.c_str());
+        jstring description = env->NewStringUTF(destination.description.c_str());
         jobject javaDestination = env->NewObject(
                 cdClz, cdInitMethodID,
                 name,
                 target,
-                static_cast<jdouble>(destination->distance),
+                static_cast<jdouble>(destination.distance),
                 description
         );
         env->CallBooleanMethod(array, alaMethodID, javaDestination);

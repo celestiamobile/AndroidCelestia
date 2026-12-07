@@ -27,7 +27,7 @@ concurrency:
 
 env:
   DEPENDENCY_VERSION: '1.0.118'
-  CONTENT_COMMIT_HASH: '0b660212e7005be63f683598dfc55a862f9eddcb'
+  CONTENT_COMMIT_HASH: '29b6d4bd6ac4792deffeada5444625a0a9de11df'
 
 jobs:
   check-build:
