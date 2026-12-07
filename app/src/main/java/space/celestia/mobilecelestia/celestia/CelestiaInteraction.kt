@@ -138,6 +138,9 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
     private var currentPressedMouseButton = 0
     private var currentPressedMouseModifiers = 0
     private var scrollingMouseButton = AppCore.MOUSE_BUTTON_LEFT
+    private var isLuaTouchActive = false
+    private var ignoreCurrentLuaTouchStream = false
+    private val luaTouchPointerCoords = HashMap<Int, PointF>()
     private var capturedPoint: PointF? = null
     private var lastMousePoint: PointF? = null
     private var isHoveredOn = false
@@ -166,7 +169,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
                         }
                     }
                 },
-                handleMouseCancel = { weakSelf.get()?.cancelInteraction() }
+                handleMouseCancel = { weakSelf.get()?.cancelInteraction(cancelLuaTouches = false) }
             )
         }
     }
@@ -176,10 +179,10 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
         internalInteractionMode = interactionMode
     }
 
-    fun cancelInteraction() {
+    fun cancelInteraction(cancelLuaTouches: Boolean = true, cancelMouse: Boolean = true) {
         stopScrolling()
-        val button = currentPressedMouseButton
-        val modifiers = currentPressedMouseModifiers
+        val button = if (cancelMouse) currentPressedMouseButton else 0
+        val modifiers = if (cancelMouse) currentPressedMouseModifiers else 0
         val point = capturedPoint ?: lastMousePoint?.scaleByRatio(scaleX, scaleY) ?: PointF()
         val now = SystemClock.uptimeMillis()
         val cancellation = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
@@ -190,19 +193,34 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             cancellation.recycle()
         }
         lastPoint = null
-        currentPressedMouseButton = 0
-        currentPressedMouseModifiers = 0
-        lastMousePoint = null
-        capturedPoint = null
+        if (cancelMouse) {
+            currentPressedMouseButton = 0
+            currentPressedMouseModifiers = 0
+            lastMousePoint = null
+            capturedPoint = null
+        }
         isScaling = false
         isTransforming = false
         canScroll = false
         canScaleTransform = false
         resetTransformPointers(null)
+        val activeLuaPointers = if (cancelLuaTouches && isLuaTouchActive) luaTouchPointerCoords.toMap() else emptyMap()
+        if (cancelLuaTouches) {
+            if (isLuaTouchActive) {
+                ignoreCurrentLuaTouchStream = true
+            }
+            luaTouchPointerCoords.clear()
+            isLuaTouchActive = false
+        }
+        val cancelInertia = cancelMouse || currentPressedMouseButton == 0
         executor.execute {
+            for ((id, coords) in activeLuaPointers) {
+                appCore.touchUp(id, coords, true)
+            }
             if (button != 0)
                 appCore.mouseButtonCancel(button, point, modifiers)
-            appCore.interactionUpdate(AppCore.INTERACTION_CANCEL, 0.0)
+            if (cancelInertia)
+                appCore.interactionUpdate(AppCore.INTERACTION_CANCEL, 0.0)
         }
     }
 
@@ -221,7 +239,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
 
     fun cancelPointerCapture() {
         if (currentPressedMouseButton != 0)
-            cancelInteraction()
+            cancelInteraction(cancelLuaTouches = false)
     }
 
     fun callZoom() {
@@ -402,7 +420,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             if (isHoveredOn && event.actionMasked == MotionEvent.ACTION_SCROLL) {
                 val y = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
                 val modifier = event.keyModifier()
-                if (isScrolling || currentPressedMouseButton != 0) cancelInteraction()
+                if (isScrolling || currentPressedMouseButton != 0) cancelInteraction(cancelLuaTouches = false)
                 executor.execute {
                     appCore.mouseWheel(-y * rendererSettings.scaleFactor, modifier)
                 }
@@ -418,17 +436,134 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
         return false
     }
 
+    private fun handleLuaTouchEvent(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        val sx = scaleX
+        val sy = scaleY
+        if (ignoreCurrentLuaTouchStream) {
+            if (action == MotionEvent.ACTION_DOWN) {
+                ignoreCurrentLuaTouchStream = false
+            } else {
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    ignoreCurrentLuaTouchStream = false
+                }
+                return true
+            }
+        }
+        if (!isLuaTouchActive) {
+            if (action != MotionEvent.ACTION_DOWN) return false
+            val point = PointF(event.x, event.y).scaleByRatio(sx, sy)
+            if (!appCore.hasLuaTouchRegionAt(point)) return false
+            cancelInteraction(cancelLuaTouches = false, cancelMouse = false)
+            isLuaTouchActive = true
+            val id = event.getPointerId(0)
+            luaTouchPointerCoords[id] = point
+            executor.execute {
+                appCore.touchDown(id, point)
+            }
+            return true
+        }
+
+        when (action) {
+            MotionEvent.ACTION_DOWN -> {
+                val point = PointF(event.x, event.y).scaleByRatio(sx, sy)
+                val stalePointers = luaTouchPointerCoords.toMap()
+                luaTouchPointerCoords.clear()
+                isLuaTouchActive = false
+                executor.execute {
+                    for ((oldId, oldPoint) in stalePointers) {
+                        appCore.touchUp(oldId, oldPoint, true)
+                    }
+                }
+                if (!appCore.hasLuaTouchRegionAt(point)) return false
+                cancelInteraction(cancelLuaTouches = false, cancelMouse = false)
+                isLuaTouchActive = true
+                val id = event.getPointerId(0)
+                luaTouchPointerCoords[id] = point
+                executor.execute {
+                    appCore.touchDown(id, point)
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                val idx = event.actionIndex
+                val id = event.getPointerId(idx)
+                val point = PointF(event.getX(idx), event.getY(idx)).scaleByRatio(sx, sy)
+                luaTouchPointerCoords[id] = point
+                executor.execute { appCore.touchDown(id, point) }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                for (i in 0 until event.pointerCount) {
+                    val id = event.getPointerId(i)
+                    if (luaTouchPointerCoords.containsKey(id)) {
+                        val point = PointF(event.getX(i), event.getY(i)).scaleByRatio(sx, sy)
+                        luaTouchPointerCoords[id] = point
+                        executor.execute { appCore.touchMove(id, point) }
+                    }
+                }
+            }
+            MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> {
+                val idx = event.actionIndex
+                val id = event.getPointerId(idx)
+                val point = PointF(event.getX(idx), event.getY(idx)).scaleByRatio(sx, sy)
+                val pointerCancelled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    (event.flags and MotionEvent.FLAG_CANCELED) != 0
+                if (luaTouchPointerCoords.remove(id) != null) {
+                    executor.execute { appCore.touchUp(id, point, pointerCancelled) }
+                }
+                if (action == MotionEvent.ACTION_UP || luaTouchPointerCoords.isEmpty()) {
+                    val remaining = luaTouchPointerCoords.toMap()
+                    luaTouchPointerCoords.clear()
+                    isLuaTouchActive = false
+                    if (remaining.isNotEmpty()) {
+                        executor.execute {
+                            for ((remainingId, remainingPoint) in remaining) {
+                                appCore.touchUp(remainingId, remainingPoint, true)
+                            }
+                        }
+                    }
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                for (i in 0 until event.pointerCount) {
+                    val id = event.getPointerId(i)
+                    if (luaTouchPointerCoords.remove(id) != null) {
+                        val point = PointF(event.getX(i), event.getY(i)).scaleByRatio(sx, sy)
+                        executor.execute { appCore.touchUp(id, point, true) }
+                    }
+                }
+                val remaining = luaTouchPointerCoords.toMap()
+                luaTouchPointerCoords.clear()
+                isLuaTouchActive = false
+                if (remaining.isNotEmpty()) {
+                    executor.execute {
+                        for ((remainingId, remainingPoint) in remaining) {
+                            appCore.touchUp(remainingId, remainingPoint, true)
+                        }
+                    }
+                }
+            }
+        }
+        return true
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
         if (event == null || v == null) { return true }
         if (!isReady) { return true }
 
+        val isMouse = (event.source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+        if (!isMouse && (isLuaTouchActive || ignoreCurrentLuaTouchStream || event.actionMasked == MotionEvent.ACTION_DOWN)) {
+            if (handleLuaTouchEvent(event)) {
+                return true
+            }
+        }
+
         if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
-            cancelInteraction()
+            cancelInteraction(cancelLuaTouches = !isMouse)
             return true
         }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            cancelInteraction()
+            cancelInteraction(cancelLuaTouches = !isMouse)
         } else if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             executor.execute { appCore.interactionUpdate(AppCore.INTERACTION_CANCEL, 0.0) }
         }

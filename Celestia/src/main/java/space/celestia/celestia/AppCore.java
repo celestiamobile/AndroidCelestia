@@ -235,6 +235,22 @@ public class AppCore {
         c_mouseWheel(pointer, motion, modifiers);
     }
 
+    public boolean hasLuaTouchRegionAt(@NonNull PointF point) {
+        return c_hasLuaTouchRegionAt(pointer, point.x, point.y);
+    }
+
+    public boolean touchDown(int id, @NonNull PointF point) {
+        return c_touchDown(pointer, id, point.x, point.y);
+    }
+
+    public boolean touchMove(int id, @NonNull PointF point) {
+        return c_touchMove(pointer, id, point.x, point.y);
+    }
+
+    public boolean touchUp(int id, @NonNull PointF point, boolean cancelled) {
+        return c_touchUp(pointer, id, point.x, point.y, cancelled);
+    }
+
     public void keyUp(int input) {
         c_keyUp(pointer, input);
     }
@@ -368,6 +384,10 @@ public class AppCore {
     private static native void c_mouseButtonDown(long ptr, int buttons, float x, float y, int modifiers);
     private static native void c_mouseMove(long ptr, int buttons, float x, float y, int modifiers);
     private static native void c_mouseWheel(long ptr, float motion, int modifiers);
+    private static native boolean c_hasLuaTouchRegionAt(long ptr, float x, float y);
+    private static native boolean c_touchDown(long ptr, int id, float x, float y);
+    private static native boolean c_touchMove(long ptr, int id, float x, float y);
+    private static native boolean c_touchUp(long ptr, int id, float x, float y, boolean cancelled);
     private static native void c_keyUpWithModifiers(long ptr, int input, int key, int modifiers);
     private static native void c_keyDownWithModifers(long ptr, int input, int key, int modifiers);
     private static native void c_keyUp(long ptr, int input);
