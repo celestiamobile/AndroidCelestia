@@ -27,6 +27,7 @@ set(CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celestia/hud.cpp
         ${CELESTIA_SRC_DIR}/celestia/hud.h
         ${CELESTIA_SRC_DIR}/celestia/interactioninertia.h
+        ${CELESTIA_SRC_DIR}/celestia/luatouchregion.h
         ${CELESTIA_SRC_DIR}/celestia/loaddso.cpp
         ${CELESTIA_SRC_DIR}/celestia/loaddso.h
         ${CELESTIA_SRC_DIR}/celestia/loadsso.cpp
