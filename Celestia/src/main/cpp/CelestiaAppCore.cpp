@@ -254,13 +254,13 @@ Java_space_celestia_celestia_AppCore_c_1apiVersion(JNIEnv *, jclass) {
 }
 
 static std::mutex luaTouchRegionsMutex;
-static std::unordered_map<const CelestiaCore *, std::vector<std::array<float, 4>>> luaTouchRegionsMap;
+static std::unordered_map<const CelestiaCore *, std::vector<CelestiaCore::LuaTouchRegion>> luaTouchRegionsMap;
 
 extern "C"
 JNIEXPORT jlong JNICALL
 Java_space_celestia_celestia_AppCore_c_1init(JNIEnv *env, jclass clazz) {
     auto core = new CelestiaCore;
-    core->setLuaTouchRegionsChangedHandler([core](std::vector<std::array<float, 4>> regions) {
+    core->setLuaTouchRegionsChangedHandler([core](std::vector<CelestiaCore::LuaTouchRegion> regions) {
         std::lock_guard lock(luaTouchRegionsMutex);
         luaTouchRegionsMap[core] = std::move(regions);
     });
@@ -657,7 +657,7 @@ Java_space_celestia_celestia_AppCore_c_1hasLuaTouchRegionAt(JNIEnv *env, jclass 
     if (it == luaTouchRegionsMap.end())
         return JNI_FALSE;
     for (const auto& r : it->second) {
-        if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3])
+        if (r.contains(x, y))
             return JNI_TRUE;
     }
     return JNI_FALSE;
