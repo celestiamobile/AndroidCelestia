@@ -67,8 +67,8 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideResourceManager(): ResourceManager {
-        return ResourceManager()
+    fun provideResourceManager(@ApplicationContext context: Context): ResourceManager {
+        return ResourceManager(context.getSharedPreferences("celestia", Context.MODE_PRIVATE))
     }
 
     @Singleton

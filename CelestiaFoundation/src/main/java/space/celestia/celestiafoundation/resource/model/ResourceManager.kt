@@ -9,6 +9,7 @@
 
 package space.celestia.celestiafoundation.resource.model
 
+import android.content.SharedPreferences
 import android.icu.text.Collator
 import android.icu.text.RuleBasedCollator
 import android.util.Log
@@ -24,6 +25,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -50,7 +55,7 @@ internal fun commitResourceInstallation(stagingDirectory: File, destinationDirec
     }
 }
 
-class ResourceManager {
+class ResourceManager(private val preferences: SharedPreferences) {
     private var listeners = arrayListOf<Listener>()
     private var tasks = hashMapOf<String, Job>()
     private val activeCalls = ConcurrentHashMap<String, Call>()
@@ -223,7 +228,8 @@ class ResourceManager {
     }
 
     fun installedLuaHooks(): List<String> {
-        return installedHookResources().distinctBy { it.item.id }.sortedBy { it.item.id }.mapNotNull { hook ->
+        return installedHookResources().distinctBy { it.item.id }
+            .filter { isHookEnabled(it.item.id) }.sortedBy { it.item.id }.mapNotNull { hook ->
             val item = hook.item
             val mainScriptName = item.mainScriptName
             if (mainScriptName.isNullOrEmpty()) {
@@ -233,6 +239,30 @@ class ResourceManager {
                 File(hook.directory, mainScriptName).absolutePath
             }
         }
+    }
+
+    fun isHookEnabled(identifier: String): Boolean {
+        return installedHookConfigurations()[identifier]?.get("enabled")?.jsonPrimitive?.boolean ?: true
+    }
+
+    @Synchronized
+    fun setHookEnabled(identifier: String, enabled: Boolean) {
+        val hooks = installedHookConfigurations().toMutableMap()
+        val configuration = hooks[identifier]?.toMutableMap() ?: mutableMapOf()
+        configuration["enabled"] = JsonPrimitive(enabled)
+        hooks[identifier] = JsonObject(configuration)
+        preferences.edit().putString("installedHooks", json.encodeToString(hooks)).apply()
+    }
+
+    private fun installedHookConfigurations(): Map<String, JsonObject> {
+        return preferences.getString("installedHooks", null)?.let { json.decodeFromString(it) } ?: emptyMap()
+    }
+
+    internal fun commitInstallation(item: ResourceItem, stagingDirectory: File, destinationDirectory: File) {
+        if (item.type == "hook" && !isInstalled(item)) {
+            setHookEnabled(item.id, false)
+        }
+        commitResourceInstallation(stagingDirectory, destinationDirectory)
     }
 
     fun uninstall(item: ResourceItem): Boolean {
@@ -350,7 +380,7 @@ class ResourceManager {
             errorContext = ErrorContext.WriteFile(unzipDestination.path)
             File(stagingDirectory, "description.json").writeText(json.encodeToString(item))
             currentCoroutineContext().ensureActive()
-            commitResourceInstallation(stagingDirectory, unzipDestination)
+            commitInstallation(item, stagingDirectory, unzipDestination)
             return Result.Success
         } catch (e: CancellationException) {
             throw e

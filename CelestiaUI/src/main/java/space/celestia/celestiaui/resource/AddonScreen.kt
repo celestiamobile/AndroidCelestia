@@ -14,11 +14,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -31,9 +34,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.semantics.Role
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -86,6 +93,7 @@ fun AddonScreen(
     val viewModel: AddonViewModel = hiltViewModel()
     var info by rememberSaveable { mutableStateOf(item) }
     var installedAddonChecksum by rememberSaveable { mutableStateOf<String?>(null) }
+    var hookEnabled by remember(info.id) { mutableStateOf(viewModel.resourceManager.isHookEnabled(info.id)) }
     val context = LocalContext.current
     var alert by remember { mutableStateOf<AddonAlert?>(null) }
 
@@ -108,7 +116,7 @@ fun AddonScreen(
         installedAddonChecksum = installedItem?.checksum
     }
 
-    var state by rememberSaveable { mutableStateOf(getAddonState()) }
+    var state by remember(info.id) { mutableStateOf(getAddonState()) }
     var downloadProgress by remember { mutableFloatStateOf(0.0f) }
     val animatedProgress by animateFloatAsState(
         targetValue = downloadProgress,
@@ -122,6 +130,11 @@ fun AddonScreen(
         if (newState is AddonState.None)
             installedAddonChecksum = null
         state = newState
+        hookEnabled = viewModel.resourceManager.isHookEnabled(info.id)
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        updateAddonState()
     }
 
     fun startDownload(isUpdate: Boolean) {
@@ -252,6 +265,26 @@ fun AddonScreen(
                 val scriptName = info.mainScriptName
                 val objectName = info.objectName
                 val addonType = info.type
+                if (addonType == "hook") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().toggleable(
+                            value = hookEnabled,
+                            role = Role.Switch,
+                            onValueChange = { enabled ->
+                                viewModel.resourceManager.setHookEnabled(info.id, enabled)
+                                hookEnabled = enabled
+                            }
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            CelestiaString("Enabled", "Whether a hook add-on is enabled"),
+                            modifier = Modifier.weight(1.0f)
+                        )
+                        Switch(checked = hookEnabled, onCheckedChange = null)
+                    }
+                }
                 if (objectName != null && addonType != "script" && addonType != "hook") {
                     val selection = viewModel.appCore.simulation.findObject(objectName)
                     if (!selection.isEmpty) {
