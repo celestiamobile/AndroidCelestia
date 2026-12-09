@@ -2,11 +2,14 @@ package space.celestia.celestiaui.utils
 
 import android.app.Activity
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.core.net.toUri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import space.celestia.celestiafoundation.utils.FileUtils
 import space.celestia.celestiaui.info.model.CelestiaAction
+import java.util.Locale
 
 sealed class AppURLResult {
     data class Success(val url: AppURL): AppURLResult()
@@ -122,25 +125,52 @@ sealed class AppURL {
             }
         }
         
+        private fun normalizeScriptName(rawName: String): String {
+            var name = rawName
+            val possibleFileUri = name.toUri()
+            if (possibleFileUri.scheme == "file") {
+                possibleFileUri.lastPathSegment?.let { name = it }
+            }
+            return name.substringAfterLast("/")
+        }
+
+        private fun isSupportedScriptName(name: String): Boolean =
+            name.endsWith(".cel", ignoreCase = true) || name.endsWith(".celx", ignoreCase = true)
+
         private suspend fun fromContentUri(uri: Uri, activity: Activity): AppURLResult {
             // Content scheme, copy the resource to a temporary directory
-            var itemName = uri.lastPathSegment ?: return AppURLResult.Failure.MissingFileName
-            // Check file name
-            val possibleFilUri = itemName.toUri()
-            if (possibleFilUri.scheme == "file") {
-                val possibleFileName = possibleFilUri.lastPathSegment
-                if (possibleFileName != null) {
-                    itemName = possibleFileName
+            val displayName = withContext(Dispatchers.IO) {
+                try {
+                    activity.contentResolver.query(
+                        uri,
+                        arrayOf(OpenableColumns.DISPLAY_NAME),
+                        null,
+                        null,
+                        null
+                    )?.use { cursor ->
+                        val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
                 }
+            }?.takeIf { it.isNotEmpty() }?.let(::normalizeScriptName)
+
+            val pathName = uri.lastPathSegment?.takeIf { it.isNotEmpty() }?.let(::normalizeScriptName)
+
+            val itemName = when {
+                displayName != null && isSupportedScriptName(displayName) -> displayName
+                pathName != null && isSupportedScriptName(pathName) -> pathName
+                displayName != null -> return AppURLResult.Failure.UnsupportedFile(displayName)
+                pathName != null -> return AppURLResult.Failure.UnsupportedFile(pathName)
+                else -> return AppURLResult.Failure.MissingFileName
             }
-            // Check file type
-            if (!itemName.endsWith(".cel") && !itemName.endsWith(".celx")) {
-                return AppURLResult.Failure.UnsupportedFile(itemName)
-            }
-            itemName = itemName.substringAfter("/")
+            val cachedName = "${itemName.substringBeforeLast(".")}.${itemName.substringAfterLast(".").lowercase(Locale.ROOT)}"
             return withContext(Dispatchers.IO) {
                 try {
-                    val path = "${activity.cacheDir.absolutePath}/$itemName"
+                    val path = "${activity.cacheDir.absolutePath}/$cachedName"
                     if (!FileUtils.copyUri(activity, uri, path)) {
                         throw RuntimeException("Failed to open $itemName")
                     }
