@@ -29,12 +29,14 @@ import space.celestia.celestiaui.resource.model.FeatureFlags
 import space.celestia.celestiaui.resource.model.FeatureFlagsManager
 import space.celestia.celestiaui.resource.model.ResourceAPIService
 import space.celestia.celestiaui.settings.viewmodel.SettingsEntryProvider
+import space.celestia.celestiaui.settings.viewmodel.SettingsKey
 import space.celestia.celestiaui.utils.AppStatusReporter
 import space.celestia.celestiaui.utils.PreferenceManager
 import space.celestia.celestiaxr.BuildConfig
 import space.celestia.celestiaxr.common.CelestiaExecutor
 import space.celestia.celestiaxr.settings.RenderSettings
 import space.celestia.celestiaxr.settings.SettingsEntryProviderImpl
+import java.io.File
 import java.lang.reflect.Type
 import java.util.Date
 import java.util.concurrent.Executor
@@ -68,8 +70,8 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideResourceManager(): ResourceManager {
-        return ResourceManager()
+    fun provideResourceManager(@ApplicationContext context: Context): ResourceManager {
+        return ResourceManager(context.getSharedPreferences("celestia", Context.MODE_PRIVATE))
     }
 
     @Singleton
@@ -107,7 +109,19 @@ object AppModule {
     @Provides
     @CoreSettings
     fun provideCoreSettings(@ApplicationContext context: Context): PreferenceManager {
-        return PreferenceManager(context, "celestia_setting")
+        val settings = PreferenceManager(context, "celestia_setting")
+        val migrationKey = PreferenceManager.CustomKey("StarColorsIlluminantEMigrated")
+        if (settings[migrationKey] != "true") {
+            val starColorsKey = PreferenceManager.CustomKey("StarColors")
+            val starColors = settings[starColorsKey]?.toIntOrNull()
+            settings.startEditing()
+            if (starColors != null && starColors in 1..3) {
+                settings[starColorsKey] = (starColors + 1).toString()
+            }
+            settings[migrationKey] = "true"
+            settings.stopEditing()
+        }
+        return settings
     }
 
     @Singleton
@@ -182,7 +196,11 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun providerRenderSettings(@AppSettings appSettings: PreferenceManager): RenderSettings {
+    fun providerRenderSettings(@AppSettings appSettings: PreferenceManager, @CoreSettings coreSettings: PreferenceManager): RenderSettings {
+        val sceneMSAAKey = PreferenceManager.CustomKey(SettingsKey.SceneMSAA.valueString)
+        if (coreSettings[sceneMSAAKey] == null) {
+            coreSettings[sceneMSAAKey] = if (appSettings[PreferenceManager.PredefinedKey.MSAA] == "true") "1" else "0"
+        }
         val resolutionMultiplierValue = appSettings[PreferenceManager.PredefinedKey.ResolutionMultiplier]?.toIntOrNull()
         val resolutionMultiplier = if (resolutionMultiplierValue != null && listOf(1, 2, 4).contains(resolutionMultiplierValue)) {
             resolutionMultiplierValue
@@ -190,7 +208,8 @@ object AppModule {
             1
         }
         return RenderSettings(
-            enableMultisample = appSettings[PreferenceManager.PredefinedKey.MSAA] == "true",
+            enableMultisample = coreSettings[sceneMSAAKey] == "1",
+            enablePresentationMultisample = appSettings[PreferenceManager.PredefinedKey.PresentationMSAA] == "true",
             resolutionMultiplier = resolutionMultiplier,
             enableSRGBRendering = appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true",
             shadowMapSize = appSettings[PreferenceManager.PredefinedKey.ShadowMapSize]?.toIntOrNull() ?: 0,
@@ -207,7 +226,7 @@ object AppModule {
     @Singleton
     @Provides
     fun provideFeatureFlagsManager(@ApplicationContext context: Context, resourceAPI: ResourceAPIService, @AppSettingsNoBackup appSettings: PreferenceManager, platform: Platform): FeatureFlagsManager {
-        return FeatureFlagsManager(resourceAPI = resourceAPI, preferenceManager = appSettings, platform = platform.name, distribution = null, version = context.versionName)
+        return FeatureFlagsManager(resourceAPI = resourceAPI, preferenceManager = appSettings, platform = platform.name, distribution = null, version = context.versionName, overrideFile = File(context.filesDir, "feature-flags.json"))
     }
 
     @Singleton

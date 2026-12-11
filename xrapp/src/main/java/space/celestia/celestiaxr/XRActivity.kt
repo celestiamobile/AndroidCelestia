@@ -284,7 +284,7 @@ class XRActivity : ComponentActivity() {
                 }
             }
         }
-        xrRenderer.startConditionally(this@XRActivity, renderSettings.enableMultisample, renderSettings.resolutionMultiplier, renderSettings.enableMixedImmersion)
+        xrRenderer.startConditionally(this@XRActivity, renderSettings.enablePresentationMultisample, renderSettings.resolutionMultiplier, renderSettings.enableMixedImmersion)
     }
 
     private fun openHomePanelIfNeeded() {
@@ -477,6 +477,10 @@ class XRActivity : ComponentActivity() {
         val scriptDirs = if (appSettings[PreferenceManager.PredefinedKey.UseMediaDirForAddons] == "true") listOf(mediaScriptDir, dataScriptDir) else listOf(dataScriptDir, mediaScriptDir)
         addonPaths = createDirectoriesIfNeeded(addonDirs.mapNotNull { it })
         extraScriptPaths = createDirectoriesIfNeeded(scriptDirs.mapNotNull { it })
+        resourceManager.addonDirectory = addonPaths.firstOrNull()
+        resourceManager.scriptDirectory = extraScriptPaths.firstOrNull()
+        resourceManager.hookDirectories = createDirectoriesIfNeeded(addonDirs.mapNotNull { it?.parentFile?.let { parent -> File(parent, "hooks") } })
+        resourceManager.legacyHookDirectories = addonPaths
     }
 
     private fun createDirectoriesIfNeeded(dirs: List<File>): List<String> {
@@ -497,6 +501,7 @@ class XRActivity : ComponentActivity() {
         val data = celestiaDataDirPath
         val cfg = celestiaConfigFilePath
         val addonDirs = addonPaths.toTypedArray()
+        val luaHooks = resourceManager.installedLuaHooks().toTypedArray()
 
         AppCore.initGL()
         AppCore.chdir(data)
@@ -505,7 +510,7 @@ class XRActivity : ComponentActivity() {
         // Set up locale
         AppCore.setLocaleDirectoryPath("$data/locale", language, countryCode)
 
-        if (!appCore.startSimulation(cfg, addonDirs, appStatusReporter)) {
+        if (!appCore.startSimulation(cfg, addonDirs, luaHooks, appStatusReporter)) {
             val fallbackConfigPath = defaultFilePaths.configFilePath
             val fallbackDataPath = defaultFilePaths.dataDirectoryPath
             if (fallbackConfigPath != cfg || fallbackDataPath != data) {
@@ -514,7 +519,7 @@ class XRActivity : ComponentActivity() {
                 }
                 AppCore.chdir(fallbackDataPath)
                 AppCore.setLocaleDirectoryPath("$fallbackDataPath/locale", language, countryCode)
-                if (!appCore.startSimulation(fallbackConfigPath, addonDirs, appStatusReporter)) {
+                if (!appCore.startSimulation(fallbackConfigPath, addonDirs, luaHooks, appStatusReporter)) {
                     appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
                     return false
                 }
@@ -524,7 +529,7 @@ class XRActivity : ComponentActivity() {
             }
         }
 
-        if (!appCore.startRenderer(renderSettings.enableSRGBRendering, renderSettings.shadowMapSize)) {
+        if (!appCore.startRenderer(renderSettings.enableSRGBRendering, renderSettings.shadowMapSize, if (renderSettings.enableMultisample) 4 else 1, featureFlags.systemFonts)) {
             appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
             return false
         }

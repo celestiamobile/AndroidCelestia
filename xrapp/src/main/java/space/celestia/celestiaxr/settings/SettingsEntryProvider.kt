@@ -153,7 +153,7 @@ private val staticTimeAndRegionItems: List<SettingsItem> = listOf(
 
 private val staticRendererItems: List<SettingsItem> = commonRendererItems +
     rendererQualityItem(listOf(
-        SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.MSAA, CelestiaString("Anti-aliasing", "")),
+        SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.PresentationMSAA, CelestiaString("Overlay anti-aliasing", "Anti-aliasing for labels, markers, and other overlays")),
     )) + listOf(
     outputRenderingItem(listOf(
         SettingsCommonItem.Section(listOf(
@@ -244,16 +244,21 @@ private val staticAdvancedItems: List<SettingsItem> = listOf(
     ),
     SettingsDataLocationItem(),
     SettingsCommonItem(
-        CelestiaString("Security", "Security settings title"),
+        CelestiaString("Scripts", "Script settings section"),
         listOf(
             SettingsCommonItem.Section(
                 listOf(
+                    SettingsSelectionSingleItem(key = SettingsKey.ScriptRunMode, options = listOf(
+                        Pair(0, CelestiaString("Replace Existing Scripts", "Script run mode option")),
+                        Pair(1, CelestiaString("Run Concurrently", "Script run mode option")),
+                    ), displayName = SettingsKey.ScriptRunMode.displayName, defaultSelection = 0),
                     SettingsSelectionSingleItem(key = SettingsKey.ScriptSystemAccessPolicy, options = listOf(
                         Pair(0, CelestiaString("Ask", "Script system access policy option")),
                         Pair(1, CelestiaString("Allow", "Script system access policy option")),
                         Pair(2, CelestiaString("Deny", "Script system access policy option")),
-                    ), displayName = SettingsKey.ScriptSystemAccessPolicy.displayName, defaultSelection = 0, showTitle = true, subtitle = CelestiaString("Lua scripts' access to the file system", "Note for Script System Access Policy"))
+                    ), displayName = SettingsKey.ScriptSystemAccessPolicy.displayName, defaultSelection = 0)
                 ),
+                footer = Footer.Text(CelestiaString("Lua scripts' access to the file system", "Note for Script System Access Policy")),
             )
         )
     ),
