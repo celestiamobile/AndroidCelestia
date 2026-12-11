@@ -58,6 +58,7 @@ class ToolActivity : AppCompatActivity() {
                 val scope = rememberCoroutineScope()
                 ToolScreen(
                     backStack = viewModel.backStack,
+                    prepareForInput = { true },
                     linkClicked = { link, localized ->
                         openLink(link, localized)
                     },
