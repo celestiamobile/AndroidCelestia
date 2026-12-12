@@ -43,6 +43,8 @@ class PreferenceManager(context: Context, name: String) {
         ControllerRemapLB,
         ControllerRemapRT,
         ControllerRemapRB,
+        ControllerRemapL3,
+        ControllerRemapR3,
         ControllerRemapDpadLeft,
         ControllerRemapDpadUp,
         ControllerRemapDpadRight,

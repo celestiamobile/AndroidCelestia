@@ -149,6 +149,8 @@ class JoystickHandler(val appCore: AppCore, val executor: Executor, val appSetti
                 KeyEvent.KEYCODE_BUTTON_L2 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapLT]?.toIntOrNull(), JoystickAction.Key.Celestia.RollLeft) }
                 KeyEvent.KEYCODE_BUTTON_R1 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapRB]?.toIntOrNull(), JoystickAction.Key.Default) }
                 KeyEvent.KEYCODE_BUTTON_R2 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapRT]?.toIntOrNull(), JoystickAction.Key.Celestia.RollRight) }
+                KeyEvent.KEYCODE_BUTTON_THUMBL -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapL3]?.toIntOrNull(), JoystickAction.Key.Default) }
+                KeyEvent.KEYCODE_BUTTON_THUMBR -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapR3]?.toIntOrNull(), JoystickAction.Key.Default) }
                 KeyEvent.KEYCODE_BUTTON_START -> JoystickAction.Key.ShowMenu
                 else -> JoystickAction.Key.None
             }
