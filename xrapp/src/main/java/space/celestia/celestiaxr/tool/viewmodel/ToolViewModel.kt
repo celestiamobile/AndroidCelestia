@@ -23,5 +23,9 @@ class ToolViewModel @Inject constructor(
     val executor: Executor,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    val backStack = mutableStateListOf(requireNotNull(savedStateHandle[ToolActivity.EXTRA_TOOL] as? ToolPage))
+    val backStack = mutableStateListOf<ToolPage>().apply {
+        val restored = savedStateHandle.get<ArrayList<ToolPage>>(ToolActivity.EXTRA_RESTORED_PAGES)
+        addAll(restored?.takeIf { it.isNotEmpty() } ?: listOf(requireNotNull(savedStateHandle[ToolActivity.EXTRA_TOOL] as? ToolPage)))
+    }
+    val rootPage: ToolPage = backStack.first()
 }

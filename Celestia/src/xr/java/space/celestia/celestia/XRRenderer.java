@@ -28,6 +28,9 @@ public class XRRenderer implements AutoCloseable {
     private boolean closed = false;
     private boolean started = false;
     private EngineStartedListener engineStartedListener = null;
+    private volatile SessionFocusChangedListener sessionFocusChangedListener = null;
+    private volatile SessionEndedListener sessionEndedListener = null;
+    private volatile boolean sessionFocused = false;
 
     public XRRenderer() {
         pointer = c_createNativeXRObject();
@@ -70,6 +73,39 @@ public class XRRenderer implements AutoCloseable {
 
     public void setEngineStartedListener(EngineStartedListener engineStartedListener) {
         this.engineStartedListener = engineStartedListener;
+    }
+
+    public interface SessionFocusChangedListener {
+        void onSessionFocusChanged(boolean focused);
+    }
+
+    public void setSessionFocusChangedListener(@Nullable SessionFocusChangedListener listener) {
+        sessionFocusChangedListener = listener;
+    }
+
+    public boolean isSessionFocused() {
+        return sessionFocused;
+    }
+
+    private void sessionFocusChanged(boolean focused) {
+        sessionFocused = focused;
+        SessionFocusChangedListener listener = sessionFocusChangedListener;
+        if (listener != null)
+            listener.onSessionFocusChanged(focused);
+    }
+
+    public interface SessionEndedListener {
+        void onSessionEnded();
+    }
+
+    public void setSessionEndedListener(@Nullable SessionEndedListener listener) {
+        sessionEndedListener = listener;
+    }
+
+    private void sessionEnded() {
+        SessionEndedListener listener = sessionEndedListener;
+        if (listener != null)
+            listener.onSessionEnded();
     }
 
     private boolean engineStarted(int sampleCount, float resolutionMultiplier, boolean mixedImmersion) {

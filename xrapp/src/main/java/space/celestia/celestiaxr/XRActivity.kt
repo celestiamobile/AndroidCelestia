@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -13,7 +12,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -41,6 +39,7 @@ import space.celestia.celestiaxr.di.AlertMessage
 import space.celestia.celestiaxr.di.PanelState
 import space.celestia.celestiaxr.home.HomeActivity
 import space.celestia.celestiaxr.settings.RenderSettings
+import space.celestia.celestiaxr.tool.ToolActivity
 import java.io.File
 import java.io.IOException
 import java.lang.ref.WeakReference
@@ -74,8 +73,6 @@ class XRActivity : ComponentActivity() {
 
     @Inject
     lateinit var favoriteManager: FavoriteManager
-
-    private var panelStateObservation: Job? = null
 
     lateinit var appStatusReporter: AppStatusReporter
 
@@ -130,6 +127,23 @@ class XRActivity : ComponentActivity() {
         val savedState = if (currentState == AppStatusReporter.State.NONE) null else savedInstanceState
 
         super.onCreate(savedState)
+
+        xrRenderer.setSessionFocusChangedListener { focused ->
+            if (focused) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed && xrRenderer.isSessionFocused)
+                        openHomePanelIfNeeded()
+                }
+            }
+        }
+        xrRenderer.setSessionEndedListener {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    Log.i(TAG, "OpenXR session ended; closing the XR activity")
+                    finish()
+                }
+            }
+        }
 
         val weakSelf = WeakReference(this)
         appStatusReporter.register(object: AppStatusReporter.Listener {
@@ -187,6 +201,7 @@ class XRActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        ToolActivity.clearRestorePending()
         xrRenderer.pause()
         super.onStop()
     }
@@ -194,7 +209,8 @@ class XRActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
 
-        panelStateObservation?.cancel()
+        xrRenderer.setSessionFocusChangedListener(null)
+        xrRenderer.setSessionEndedListener(null)
         // Explicitly finish any panel (HomeActivity) instances; their host task
         // would otherwise keep the last surface buffer on-screen after we kill
         // the process below, showing an empty / stale overlay.
@@ -288,8 +304,18 @@ class XRActivity : ComponentActivity() {
     }
 
     private fun openHomePanelIfNeeded() {
-        if (!panelState.value) {
+        if (!panelState.value && !ToolActivity.isRestorePending()) {
             if (isDestroyed || isFinishing) return
+
+            val restoredPages = ToolActivity.consumeSavedPages()
+            if (restoredPages != null) {
+                startActivities(arrayOf(
+                    Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    Intent(this, ToolActivity::class.java)
+                        .putParcelableArrayListExtra(ToolActivity.EXTRA_RESTORED_PAGES, ArrayList(restoredPages))
+                ))
+                return
+            }
 
             val panelIntent = Intent(this@XRActivity, HomeActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -443,18 +469,6 @@ class XRActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             featureFlagsManager.update(AppCore.getLanguage())
-        }
-
-        panelStateObservation = lifecycleScope.launch {
-            snapshotFlow { panelState.value }.collect { visible ->
-                withContext(executor.asCoroutineDispatcher()) {
-                    if (visible) {
-                        xrRenderer.clearOverlayMessage()
-                    } else {
-                        xrRenderer.showOverlayMessage(CelestiaString("Tap the menu button to open overlay", "Hint for user to open the overlay"))
-                    }
-                }
-            }
         }
     }
 
