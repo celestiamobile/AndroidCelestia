@@ -54,7 +54,6 @@ import space.celestia.celestiaui.R
 import space.celestia.celestiaui.compose.LinkPreview
 import space.celestia.celestiaui.compose.OptionInputDialog
 import space.celestia.celestiaui.compose.SimpleAlertDialog
-import space.celestia.celestiaui.compose.SwitchRow
 import space.celestia.celestiaui.info.model.AlternateSurfacesItem
 import space.celestia.celestiaui.info.model.InfoActionItem
 import space.celestia.celestiaui.info.model.InfoNormalActionItem
@@ -83,10 +82,9 @@ fun InfoScreen(selection: Selection, showTitle: Boolean, linkClicked: (String) -
     val scope = rememberCoroutineScope()
     var alert by remember { mutableStateOf<InfoAlert?>(null) }
     var infoContext by remember { mutableStateOf<InfoContextObject?>(null) }
-    var cockpitStatus by remember { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(selection) {
-        val results = withContext(viewModel.executor.asCoroutineDispatcher()) {
+        infoContext = withContext(viewModel.executor.asCoroutineDispatcher()) {
             val actions = arrayListOf<InfoActionItem>()
             actions.addAll(InfoActionItem.infoActions)
 
@@ -123,21 +121,13 @@ fun InfoScreen(selection: Selection, showTitle: Boolean, linkClicked: (String) -
                 actions.add(AlternateSurfacesItem(alternativeSurfaceNames))
             actions.add(SubsystemActionItem())
             actions.add(MarkItem())
-            val context = InfoContextObject(
+            return@withContext InfoContextObject(
                 actions = actions,
                 name = if (showTitle) viewModel.appCore.simulation.universe.getNameForSelection(selection) else "",
                 overview = viewModel.appCore.getOverviewForSelection(selection, linkClicked),
                 webInfoURL = connectionURL
             )
-            val cockpitStatus = if (selection.body?.canBeUsedAsCockpit() == true) {
-                viewModel.appCore.simulation.activeObserver.cockpit == selection
-            } else {
-               null
-            }
-            return@withContext Pair(context, cockpitStatus)
         }
-        infoContext = results.first
-        cockpitStatus = results.second
     }
 
     val context = infoContext
@@ -172,14 +162,6 @@ fun InfoScreen(selection: Selection, showTitle: Boolean, linkClicked: (String) -
                     Text(text = context.overview, color = colorResource(id = com.google.android.material.R.color.material_on_background_emphasis_medium), style = MaterialTheme.typography.bodyLarge, modifier = rowModifier.padding(bottom = dimensionResource(
                         id = R.dimen.common_page_medium_gap_vertical
                     )))
-                }
-                cockpitStatus?.let { enabled ->
-                    SwitchRow(primaryText = CelestiaString("Use as Cockpit","Option to use a spacecraft as cockpit"), checked = enabled, onCheckedChange = {
-                        cockpitStatus = it
-                        scope.launch(viewModel.executor.asCoroutineDispatcher()) {
-                            viewModel.appCore.simulation.activeObserver.cockpit = if (it) selection else Selection()
-                        }
-                    }, horizontalPadding = 0.dp, canTapWholeRow = false)
                 }
                 context.webInfoURL?.let { url ->
                     LinkPreview(url = url, modifier = rowModifier.padding(bottom = dimensionResource(id = R.dimen.common_page_medium_gap_vertical)), onClick = { finalURL ->

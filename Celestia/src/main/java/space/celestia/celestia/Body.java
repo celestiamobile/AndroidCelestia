@@ -82,10 +82,6 @@ public class Body extends AstroObject {
         return c_getPath(pointer, starCatalog.pointer);
     }
 
-    public boolean canBeUsedAsCockpit() {
-        return c_canBeUsedAsCockpit(pointer);
-    }
-
     // C functions
     private static native int c_getType(long pointer);
     private static native String c_getName(long pointer);
@@ -100,6 +96,4 @@ public class Body extends AstroObject {
 
     private static native long c_getTimeline(long pointer);
     private static native String c_getPath(long pointer, long starCatalogPointer);
-
-    private static native boolean c_canBeUsedAsCockpit(long pointer);
 }

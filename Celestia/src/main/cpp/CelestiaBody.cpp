@@ -123,13 +123,6 @@ Java_space_celestia_celestia_Timeline_c_1getPhase(JNIEnv *env, jclass clazz, jin
 }
 
 extern "C"
-JNIEXPORT jboolean JNICALL
-Java_space_celestia_celestia_Body_c_1canBeUsedAsCockpit(JNIEnv *env, jclass clazz, jlong pointer) {
-    auto body = fromHandle<Body>(pointer);
-    return GetBodyFeaturesManager()->canBeUsedAsCockpit(body) ? JNI_TRUE : JNI_FALSE;
-}
-
-extern "C"
 JNIEXPORT jstring JNICALL
 Java_space_celestia_celestia_Body_c_1getPath(JNIEnv *env, jclass clazz, jlong pointer,
                                              jlong star_catalog_pointer) {
