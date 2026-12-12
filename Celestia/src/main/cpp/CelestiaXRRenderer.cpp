@@ -1119,8 +1119,8 @@ void CelestiaOpenXR::renderFrame(JNIEnv* env) {
         layerProj.viewCount = 2;
         layerProj.views     = projViews.data();
         if (useMixedImmersion) {
-            layerProj.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT
-                                 | XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT;
+            // RGB is already blended; preserve additive star light where alpha is zero.
+            layerProj.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT;
         }
         layers.push_back(reinterpret_cast<XrCompositionLayerBaseHeader*>(&layerProj));
     }
