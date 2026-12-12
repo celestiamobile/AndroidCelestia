@@ -61,10 +61,10 @@ sealed class JoystickAction {
                         if (up) appCore.keyUp(30) else appCore.keyDown(30)
                     }
                     RollLeft -> {
-                        if (up) appCore.keyUp(31) else appCore.keyDown(31)
+                        if (up) appCore.joystickButtonUp(KeyEvent.KEYCODE_BUTTON_L2) else appCore.joystickButtonDown(KeyEvent.KEYCODE_BUTTON_L2)
                     }
                     RollRight -> {
-                        if (up) appCore.keyUp(33) else appCore.keyDown(33)
+                        if (up) appCore.joystickButtonUp(KeyEvent.KEYCODE_BUTTON_R2) else appCore.joystickButtonDown(KeyEvent.KEYCODE_BUTTON_R2)
                     }
                     TapCenter -> {
                         val width = appCore.width
