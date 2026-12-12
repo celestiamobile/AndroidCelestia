@@ -156,6 +156,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_internal.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_misc.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_misc.h
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_model.cpp
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_model.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_object.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_object.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_observer.cpp
