@@ -293,7 +293,7 @@ class CelxHttpTest {
         }
     }
 
-    @Test fun http1ChunkedBodiesAreRejectedButHeaderOnlyMetadataIsPreserved() {
+    @Test fun http1ChunkedBodiesAreDeliveredWhile205IsRejectedAndHeaderOnlyMetadataIsPreserved() {
         ServerSocket().use { listener ->
             listener.bind(InetSocketAddress("127.0.0.1", 0))
             listener.soTimeout = 5000
@@ -311,14 +311,28 @@ class CelxHttpTest {
                     }
                     socket.getOutputStream().write(("HTTP/1.1 $status Test\r\nTransfer-Encoding: chunked\r\n" +
                         "$location\r\n$body").toByteArray())
+                    if (status == 302) {
+                        listener.accept().use { nextSocket ->
+                            nextSocket.soTimeout = 5000
+                            val nextInput = nextSocket.getInputStream().bufferedReader()
+                            while (!nextInput.readLine().isNullOrEmpty()) { }
+                            nextSocket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok".toByteArray())
+                        }
+                    }
                     return await(request, seconds = 2)
                 }
             }
-            for (status in listOf(200, 302, 205)) {
-                val result = exchange(status)
-                failed(result)
-                assertEquals("Unsupported HTTP transfer encoding", result.error.decodeToString())
-            }
+            val ok = exchange(200)
+            assertEquals(200, ok.status)
+            assertEquals("a", ok.body.decodeToString())
+            assertTrue(ok.error.isEmpty())
+            val redirected = exchange(302)
+            assertEquals(200, redirected.status)
+            assertEquals("ok", redirected.body.decodeToString())
+            assertTrue(redirected.error.isEmpty())
+            val reset = exchange(205)
+            failed(reset)
+            assertEquals("Unsupported HTTP transfer encoding", reset.error.decodeToString())
             for ((status, verb) in listOf(304 to "GET", 200 to "HEAD")) {
                 val result = exchange(status, verb)
                 assertEquals(status, result.status)

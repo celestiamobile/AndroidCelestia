@@ -23,4 +23,4 @@
 #endif
 
 #define VERSION "1.7.0"
-#define CELESTIA_API_VERSION 261200 // 26.12.0
+#define CELESTIA_API_VERSION 270100 // 27.1.0

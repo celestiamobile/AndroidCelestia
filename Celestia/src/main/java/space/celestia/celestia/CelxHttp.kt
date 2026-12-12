@@ -98,12 +98,13 @@ internal class CelxHttp private constructor() {
                     val hasFraming = response.request.method != "HEAD" && response.code != 304 && response.code != 204
                     val decimal = normalizedLength(response.headers)
                     if (transfer.isNotEmpty() && response.request.method != "HEAD") {
-                        // OkHttp 5.5.1 has no line-size limit on its HTTP/1 chunk parser.
-                        // Even closing its body can run that parser to discard unread chunks.
                         if (response.code == 304) {
                             throw HeaderOnly(Result(304, copyHeaders(response.headers, Headers.EMPTY)))
                         }
-                        throw PolicyError("Unsupported HTTP transfer encoding")
+                        val singleChunked = transfer.size == 1 && transfer[0].trim().equals("chunked", ignoreCase = true)
+                        if (!singleChunked || response.code == 205) {
+                            throw PolicyError("Unsupported HTTP transfer encoding")
+                        }
                     }
                     exchange.expectedLength = if (decimal != null && hasFraming && transfer.isEmpty()) {
                         val limit = if (response.code == 205) 0 else exchange.maxBody
