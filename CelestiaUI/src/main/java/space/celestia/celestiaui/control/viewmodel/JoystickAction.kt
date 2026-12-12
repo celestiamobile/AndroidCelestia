@@ -82,6 +82,7 @@ sealed class JoystickAction {
             }
         }
         data object ShowMenu: Key(15)
+        data object Default: Key(16)
     }
 
     companion object {
@@ -103,6 +104,7 @@ sealed class JoystickAction {
                 13 -> Key.Celestia.RollLeft
                 14 -> Key.Celestia.RollRight
                 15 -> Key.ShowMenu
+                16 -> Key.Default
                 else -> default
             }
         }

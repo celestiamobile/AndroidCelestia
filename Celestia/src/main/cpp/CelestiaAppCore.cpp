@@ -588,6 +588,14 @@ static int convert_joystick_button(jint key)
             return CelestiaCore::JoyButton1;
         case AKEYCODE_BUTTON_X:
             return CelestiaCore::JoyButton2;
+        case AKEYCODE_BUTTON_B:
+            return CelestiaCore::JoyButton3;
+        case AKEYCODE_BUTTON_Y:
+            return CelestiaCore::JoyButton4;
+        case AKEYCODE_BUTTON_L1:
+            return CelestiaCore::JoyButton5;
+        case AKEYCODE_BUTTON_R1:
+            return CelestiaCore::JoyButton6;
         default:
             return -1;
     }

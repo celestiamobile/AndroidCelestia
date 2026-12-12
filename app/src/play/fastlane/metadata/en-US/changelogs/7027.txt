@@ -1,0 +1,6 @@
+1. Fix shadows, rings, orbit lines, overlays, and coordinate displays
+2. Expand scripting with concurrent scripts, multiple hooks, web requests, video, and touch APIs
+3. Update star names, Neptune textures, and the December exoplanet catalog; improve translations
+4. Allow a custom Home object in configuration files
+5. Refresh lists, search, camera controls, and playback controls
+6. Improve guide sharing and system gestures; check add-on compatibility before installation

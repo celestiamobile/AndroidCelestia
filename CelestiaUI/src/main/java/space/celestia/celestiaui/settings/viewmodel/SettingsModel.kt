@@ -613,6 +613,13 @@ class SettingsPreferenceSelectionItem(
         get() = displayName
 }
 
+class SettingsPreferenceResetItem(
+    private val displayName: String
+) : SettingsItem {
+    override val name: String
+        get() = displayName
+}
+
 class SettingsSelectionSingleItem(
     val key: String,
     private val displayName: String,

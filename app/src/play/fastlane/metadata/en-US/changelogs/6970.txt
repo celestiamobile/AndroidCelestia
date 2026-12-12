@@ -1,0 +1,7 @@
+Improve lighting, stars, labels, textures, model colors and planetary rings; add ACES/Reinhard tone mapping.
+Fix camera jumps, links, dates and script colors.
+Update comets, distant objects, star names and exoplanets.
+Add recent searches; improve bookmarks and translations.
+Improve add-on updates, download cancellation and eclipse searches; fix screenshots and startup.
+Add optional two-finger pan/twist and Back to restore controls.
+Separate scene/overlay anti-aliasing; change scene AA live.

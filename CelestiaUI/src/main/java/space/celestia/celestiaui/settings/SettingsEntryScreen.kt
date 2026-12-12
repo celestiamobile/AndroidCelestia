@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -51,6 +53,7 @@ import space.celestia.celestiaui.settings.viewmodel.SettingsCommonItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsIntegerSliderItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceIntegerSliderItem
+import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceResetItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSelectionItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSliderItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSwitchItem
@@ -97,7 +100,7 @@ fun SettingsEntryScreen(item: SettingsCommonItem, paddingValues: PaddingValues, 
                 }
             }
             itemsIndexed(visibleRows, key = { _, row -> "section-$index-row-${row.first}" }) { rowIndex, row ->
-                SettingEntry(item = row.second, viewModel = viewModel, index = rowOffsets[rowIndex], count = rowOffsets.last())
+                SettingEntry(item = row.second, sections = item.sections, viewModel = viewModel, index = rowOffsets[rowIndex], count = rowOffsets.last())
             }
             item(key = "section-$index-footer") {
                 val footer = section.footer
@@ -127,18 +130,18 @@ fun SettingsEntryScreen(item: SettingsCommonItem, paddingValues: PaddingValues, 
 }
 
 @Composable
-private fun SettingEntry(item: SettingsItem, viewModel: SettingsViewModel, index: Int, count: Int) {
-    if (item is SettingsSelectionSingleItem) {
-        SettingEntryContent(item, viewModel, index, count)
+private fun SettingEntry(item: SettingsItem, sections: List<SettingsCommonItem.Section>, viewModel: SettingsViewModel, index: Int, count: Int) {
+    if (item is SettingsSelectionSingleItem || item is SettingsPreferenceResetItem) {
+        SettingEntryContent(item, sections, viewModel, index, count)
     } else {
         GroupedListItem(index, count) {
-            SettingEntryContent(item, viewModel, index, count)
+            SettingEntryContent(item, sections, viewModel, index, count)
         }
     }
 }
 
 @Composable
-private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel, index: Int, count: Int) {
+private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommonItem.Section>, viewModel: SettingsViewModel, index: Int, count: Int) {
     val scope = rememberCoroutineScope()
     when (item) {
         is SettingsSwitchItem -> {
@@ -185,7 +188,7 @@ private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel
         }
 
         is SettingsPreferenceSwitchItem -> {
-            var on by remember {
+            var on by remember(viewModel.visibilityRevision.intValue) {
                 mutableStateOf(when (viewModel.appSettings[item.key]) { "true" -> true "false" -> false else -> item.defaultOn })
             }
             SwitchRow(primaryText = item.name, secondaryText = item.subtitle, checked = on, onCheckedChange = { newValue ->
@@ -196,7 +199,7 @@ private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel
         }
 
         is SettingsPreferenceSelectionItem -> {
-            var selected by remember {
+            var selected by remember(viewModel.visibilityRevision.intValue) {
                 mutableIntStateOf(viewModel.appSettings[item.key]?.toIntOrNull() ?: item.defaultSelection)
             }
             var showOptions by remember {  mutableStateOf(false) }
@@ -317,7 +320,7 @@ private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel
             val valueFormatter = remember {
                 NumberFormat.getIntegerInstance()
             }
-            var selectedIndex by remember {
+            var selectedIndex by remember(viewModel.visibilityRevision.intValue) {
                 mutableIntStateOf(item.values.indexOf(storedValue).takeIf { it >= 0 } ?: defaultIndex)
             }
             SliderRow(
@@ -340,7 +343,7 @@ private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel
                     maximumFractionDigits = 2
                 }
             }
-            var value by remember {
+            var value by remember(viewModel.visibilityRevision.intValue) {
                 mutableFloatStateOf(viewModel.appSettings[item.key]?.toFloat() ?: item.defaultValue.toFloat())
             }
             SliderRow(
@@ -354,6 +357,32 @@ private fun SettingEntryContent(item: SettingsItem, viewModel: SettingsViewModel
                     viewModel.appSettings[item.key] = newValue.toString()
                 }
             )
+        }
+
+        is SettingsPreferenceResetItem -> {
+            FilledTonalButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = dimensionResource(id = R.dimen.list_item_medium_margin_horizontal),
+                        vertical = dimensionResource(id = R.dimen.common_page_medium_gap_vertical),
+                    ),
+                onClick = dropUnlessResumed {
+                    for (section in sections) {
+                        for (row in section.rows) {
+                            when (val resolved = row.resolvedItem()) {
+                                is SettingsPreferenceSwitchItem -> viewModel.appSettings[resolved.key] = null
+                                is SettingsPreferenceSelectionItem -> viewModel.appSettings[resolved.key] = null
+                                is SettingsPreferenceIntegerSliderItem -> viewModel.appSettings[resolved.key] = null
+                                is SettingsPreferenceSliderItem -> viewModel.appSettings[resolved.key] = null
+                            }
+                        }
+                    }
+                    viewModel.refreshSettingVisibility()
+                }
+            ) {
+                Text(text = item.name)
+            }
         }
     }
 }

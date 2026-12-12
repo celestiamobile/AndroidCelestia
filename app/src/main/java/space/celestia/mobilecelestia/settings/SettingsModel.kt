@@ -22,6 +22,7 @@ import space.celestia.celestiaui.settings.viewmodel.SettingsFontItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsKey
 import space.celestia.celestiaui.settings.viewmodel.SettingsLanguageItem
+import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceResetItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSelectionItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSliderItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSwitchItem
@@ -299,6 +300,10 @@ val gameControllerRemapOptions = listOf(
     Pair(JoystickAction.Key.Celestia.RollRight.key, CelestiaString("Roll Right", "Game controller action")),
 )
 
+val gameControllerRemapOptionsWithDefault = listOf(
+    Pair(JoystickAction.Key.Default.key, CelestiaString("Default", "")),
+) + gameControllerRemapOptions
+
 private val staticAdvancedItems: List<SettingsItem> = listOf(
     SettingsCommonItem(
         CelestiaString("Interaction", "Settings for interaction"),
@@ -333,16 +338,16 @@ private val staticAdvancedItems: List<SettingsItem> = listOf(
             SettingsCommonItem.Section(
                 listOf(
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapA, displayName = CelestiaString("A / X", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.MoveSlower.key),
-                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapB, displayName = CelestiaString("B / Circle", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.None.key),
+                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapB, displayName = CelestiaString("B / Circle", "Game controller button"), options = gameControllerRemapOptionsWithDefault, defaultSelection = JoystickAction.Key.Default.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapX, displayName = CelestiaString("X / Square", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.MoveFaster.key),
-                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapY, displayName = CelestiaString("Y / Triangle", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.None.key),
+                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapY, displayName = CelestiaString("Y / Triangle", "Game controller button"), options = gameControllerRemapOptionsWithDefault, defaultSelection = JoystickAction.Key.Default.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapDpadUp, displayName = CelestiaString("D-pad Up", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.PitchUp.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapDpadDown, displayName = CelestiaString("D-pad Down", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.PitchDown.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapDpadLeft, displayName = CelestiaString("D-pad Left", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.RollLeft.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapDpadRight, displayName = CelestiaString("D-pad Right", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.RollRight.key),
-                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapLB, displayName = CelestiaString("LB / L1", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.None.key),
+                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapLB, displayName = CelestiaString("LB / L1", "Game controller button"), options = gameControllerRemapOptionsWithDefault, defaultSelection = JoystickAction.Key.Default.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapLT, displayName = CelestiaString("LT / L2", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.RollLeft.key),
-                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapRB, displayName = CelestiaString("RB / R1", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.None.key),
+                    SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapRB, displayName = CelestiaString("RB / R1", "Game controller button"), options = gameControllerRemapOptionsWithDefault, defaultSelection = JoystickAction.Key.Default.key),
                     SettingsPreferenceSelectionItem(PreferenceManager.PredefinedKey.ControllerRemapRT, displayName = CelestiaString("RT / R2", "Game controller button"), options = gameControllerRemapOptions, defaultSelection = JoystickAction.Key.Celestia.RollRight.key),
                 ),
                 header = CelestiaString("Buttons", "Settings for game controller buttons"),
@@ -355,6 +360,11 @@ private val staticAdvancedItems: List<SettingsItem> = listOf(
                     SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.ControllerInvertY, displayName = CelestiaString("Invert Vertically", "Invert game controller thumbstick axis vertically"), false),
                 ),
                 header = CelestiaString("Thumbsticks", "Settings for game controller thumbsticks"),
+            ),
+            SettingsCommonItem.Section(
+                listOf(
+                    SettingsPreferenceResetItem(CelestiaString("Reset to Default", "Reset celestia.cfg, data directory location")),
+                )
             )
         )
     ),

@@ -59,6 +59,11 @@ class JoystickHandler(val appCore: AppCore, val executor: Executor, val appSetti
                 }
             }
             JoystickAction.Key.None -> {}
+            JoystickAction.Key.Default -> {
+                executor.execute {
+                    if (up) appCore.joystickButtonUp(keyCode) else appCore.joystickButtonDown(keyCode)
+                }
+            }
             JoystickAction.Key.ShowMenu -> {
                 if (up) {
                     showMenu?.invoke()
@@ -133,16 +138,16 @@ class JoystickHandler(val appCore: AppCore, val executor: Executor, val appSetti
         fun joystickButtonKeyAction(keyCode: Int, appSettings: PreferenceManager): JoystickAction {
             return when (keyCode) {
                 KeyEvent.KEYCODE_BUTTON_A -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapA]?.toIntOrNull(), JoystickAction.Key.Celestia.MoveSlower) }
-                KeyEvent.KEYCODE_BUTTON_B -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapB]?.toIntOrNull(), JoystickAction.Key.None) }
+                KeyEvent.KEYCODE_BUTTON_B -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapB]?.toIntOrNull(), JoystickAction.Key.Default) }
                 KeyEvent.KEYCODE_BUTTON_X -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapX]?.toIntOrNull(), JoystickAction.Key.Celestia.MoveFaster) }
-                KeyEvent.KEYCODE_BUTTON_Y -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapY]?.toIntOrNull(), JoystickAction.Key.None) }
+                KeyEvent.KEYCODE_BUTTON_Y -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapY]?.toIntOrNull(), JoystickAction.Key.Default) }
                 KeyEvent.KEYCODE_DPAD_UP -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapDpadUp]?.toIntOrNull(), JoystickAction.Key.Celestia.PitchUp) }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapDpadDown]?.toIntOrNull(), JoystickAction.Key.Celestia.PitchDown) }
                 KeyEvent.KEYCODE_DPAD_LEFT -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapDpadLeft]?.toIntOrNull(), JoystickAction.Key.Celestia.RollLeft) }
                 KeyEvent.KEYCODE_DPAD_RIGHT -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapDpadRight]?.toIntOrNull(), JoystickAction.Key.Celestia.RollRight) }
-                KeyEvent.KEYCODE_BUTTON_L1 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapLB]?.toIntOrNull(), JoystickAction.Key.None) }
+                KeyEvent.KEYCODE_BUTTON_L1 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapLB]?.toIntOrNull(), JoystickAction.Key.Default) }
                 KeyEvent.KEYCODE_BUTTON_L2 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapLT]?.toIntOrNull(), JoystickAction.Key.Celestia.RollLeft) }
-                KeyEvent.KEYCODE_BUTTON_R1 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapRB]?.toIntOrNull(), JoystickAction.Key.None) }
+                KeyEvent.KEYCODE_BUTTON_R1 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapRB]?.toIntOrNull(), JoystickAction.Key.Default) }
                 KeyEvent.KEYCODE_BUTTON_R2 -> { JoystickAction.get(appSettings[PreferenceManager.PredefinedKey.ControllerRemapRT]?.toIntOrNull(), JoystickAction.Key.Celestia.RollRight) }
                 KeyEvent.KEYCODE_BUTTON_START -> JoystickAction.Key.ShowMenu
                 else -> JoystickAction.Key.None
