@@ -13,7 +13,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="auto"
-    android:versionCode="731"
+    android:versionCode="732"
     android:versionName="27.1.0">
 
     <uses-feature android:name="android.hardware.type.pc" android:required="false" />
