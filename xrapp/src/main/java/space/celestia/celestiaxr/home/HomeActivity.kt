@@ -1,5 +1,6 @@
 package space.celestia.celestiaxr.home
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +12,7 @@ import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
 import space.celestia.celestiaui.compose.Mdc3Theme
 import space.celestia.celestiaxr.di.PanelState
+import space.celestia.celestiaxr.tool.ToolActivity
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -29,25 +31,39 @@ class HomeActivity: AppCompatActivity() {
                 }
             }
         }
-        openedActivityCount += 1
-        openInstances.add(this)
-        if (openedActivityCount == 1) {
-            panelState.value = true
-        }
+        onPanelCreated(this, panelState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ToolActivity.clearSavedPages()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        openInstances.remove(this)
-        openedActivityCount -= 1
-        if (openedActivityCount == 0) {
-            panelState.value = false
-        }
+        onPanelDestroyed(this, panelState)
     }
 
     companion object {
         private var openedActivityCount = 0
-        private val openInstances = mutableListOf<HomeActivity>()
+        private val openInstances = mutableListOf<Activity>()
+
+        fun onPanelCreated(activity: Activity, panelState: MutableState<Boolean>) {
+            ToolActivity.clearRestorePending()
+            openedActivityCount += 1
+            openInstances.add(activity)
+            if (openedActivityCount == 1) {
+                panelState.value = true
+            }
+        }
+
+        fun onPanelDestroyed(activity: Activity, panelState: MutableState<Boolean>) {
+            openInstances.remove(activity)
+            openedActivityCount -= 1
+            if (openedActivityCount == 0) {
+                panelState.value = false
+            }
+        }
 
         // Called by XRActivity right before it kills the process so the Quest
         // panel host doesn't keep the last (about-to-be-stale) surface buffer

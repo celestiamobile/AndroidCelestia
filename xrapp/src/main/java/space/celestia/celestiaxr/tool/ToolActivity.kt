@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.app.ShareCompat
 import androidx.core.net.toUri
@@ -22,10 +23,13 @@ import space.celestia.celestiaui.favorite.FavoriteBookmarkItem
 import space.celestia.celestiaui.info.model.perform
 import space.celestia.celestiaui.resource.model.ResourceAPIService
 import space.celestia.celestiaui.tool.ToolScreen
+import space.celestia.celestiaui.tool.viewmodel.ToolPage
 import space.celestia.celestiaui.utils.AppURL
 import space.celestia.celestiaui.utils.AppURLResult
 import space.celestia.celestiaui.utils.CelestiaString
 import space.celestia.celestiaui.utils.showAlert
+import space.celestia.celestiaxr.di.PanelState
+import space.celestia.celestiaxr.home.HomeActivity
 import space.celestia.celestiaxr.tool.viewmodel.ToolViewModel
 import java.io.File
 import java.util.UUID
@@ -34,6 +38,10 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ToolActivity : AppCompatActivity() {
+    @PanelState
+    @Inject
+    lateinit var panelState: MutableState<Boolean>
+
     @Inject
     lateinit var executor: Executor
 
@@ -44,14 +52,57 @@ class ToolActivity : AppCompatActivity() {
     lateinit var resourceAPI: ResourceAPIService
 
     private val viewModel: ToolViewModel by viewModels()
+    private var finishedExplicitly = false
 
     companion object {
         const val EXTRA_TOOL = "extra_tool"
+        const val EXTRA_RESTORED_PAGES = "extra_restored_pages"
         private val supportedScriptTypes = listOf("cel", "celx")
+
+        private var savedPages: List<ToolPage>? = null
+        private var restorePending = false
+
+        fun clearSavedPages() {
+            savedPages = null
+            restorePending = false
+        }
+
+        fun clearRestorePending() {
+            restorePending = false
+        }
+
+        fun consumeSavedPages(): List<ToolPage>? {
+            val pages = savedPages ?: return null
+            savedPages = null
+            restorePending = true
+            return pages
+        }
+
+        fun isRestorePending(): Boolean = restorePending
     }
+
+    override fun onStop() {
+        if (!finishedExplicitly)
+            savedPages = currentPages()
+        super.onStop()
+    }
+
+    override fun finish() {
+        finishedExplicitly = true
+        clearSavedPages()
+        super.finish()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        HomeActivity.onPanelDestroyed(this, panelState)
+    }
+
+    private fun currentPages() = viewModel.backStack.toList().ifEmpty { listOf(viewModel.rootPage) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        HomeActivity.onPanelCreated(this, panelState)
         enableEdgeToEdge()
         setContent {
             Mdc3Theme {

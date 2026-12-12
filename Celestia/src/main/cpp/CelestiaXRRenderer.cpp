@@ -2,6 +2,7 @@
 #include <android/keycodes.h>
 #include <android/log.h>
 #include <array>
+#include <atomic>
 #include <cstring>
 #include <vector>
 #include <thread>
@@ -147,7 +148,8 @@ struct CelestiaOpenXR {
     EGLConfig  eglConfig  = nullptr;
 
     bool sessionRunning   = false;
-    bool exitRequested    = false;
+    std::atomic<bool> exitRequested{ false };
+    bool runtimeTerminated = false;
     bool enableMultisample = false;
     int resolutionMultiplier = 1;
     bool enableMixedImmersion = false;
@@ -174,7 +176,7 @@ struct CelestiaOpenXR {
     std::thread renderThread;
     std::mutex stateMutex;
     std::condition_variable stateCv;
-    bool active = false;
+    std::atomic<bool> active{ false };
     bool resumed = false;
     bool hasPendingTasks = false;
     bool engineStartedCalled = false;
@@ -187,6 +189,8 @@ struct CelestiaOpenXR {
     static jmethodID engineStartedMethod;
     static jmethodID controllerButtonMethod;
     static jmethodID joystickAxisMethod;
+    static jmethodID sessionFocusChangedMethod;
+    static jmethodID sessionEndedMethod;
 
     std::string overlayMessage{};
 
@@ -204,7 +208,7 @@ struct CelestiaOpenXR {
 
     void renderLoop();
     void renderFrame(JNIEnv* env);
-    bool pollEvents();
+    bool pollEvents(JNIEnv* env);
 
 private:
     bool createInstance();
@@ -237,6 +241,8 @@ jmethodID CelestiaOpenXR::flushTasksMethod = nullptr;
 jmethodID CelestiaOpenXR::engineStartedMethod = nullptr;
 jmethodID CelestiaOpenXR::controllerButtonMethod = nullptr;
 jmethodID CelestiaOpenXR::joystickAxisMethod = nullptr;
+jmethodID CelestiaOpenXR::sessionFocusChangedMethod = nullptr;
+jmethodID CelestiaOpenXR::sessionEndedMethod = nullptr;
 
 static Matrix4f buildViewMatrix(const XrPosef& pose);
 
@@ -400,6 +406,11 @@ void CelestiaOpenXR::renderLoop() {
 
     // Render loop
     while (active && !exitRequested) {
+        if (!pollEvents(env)) {
+            LOGI("CelestiaOpenXR::renderLoop - pollEvents returned false, breaking loop");
+            break;
+        }
+
         bool localResumed;
         {
             std::unique_lock<std::mutex> lock(stateMutex);
@@ -411,11 +422,6 @@ void CelestiaOpenXR::renderLoop() {
             continue;
         }
 
-        if (!pollEvents()) {
-            LOGI("CelestiaOpenXR::renderLoop - pollEvents returned false, breaking loop");
-            break;
-        }
-        
         if (sessionRunning) {
             renderFrame(env);
         } else {
@@ -423,7 +429,13 @@ void CelestiaOpenXR::renderLoop() {
         }
     }
 
+    const bool notifySessionEnded = runtimeTerminated && active.load();
+    jobject javaObjectLocal = notifySessionEnded && javaObject ? env->NewLocalRef(javaObject) : nullptr;
     destroy();
+    if (javaObjectLocal) {
+        env->CallVoidMethod(javaObjectLocal, sessionEndedMethod);
+        env->DeleteLocalRef(javaObjectLocal);
+    }
 
     // Detach from JVM
     jvm->DetachCurrentThread();
@@ -877,7 +889,7 @@ void CelestiaOpenXR::destroy() {
         stateCv.notify_all();
     }
 
-    if (renderThread.joinable()) {
+    if (renderThread.joinable() && renderThread.get_id() != std::this_thread::get_id()) {
         renderThread.join();
     }
 
@@ -931,7 +943,7 @@ void CelestiaOpenXR::destroy() {
 }
 
 // ── pollEvents ────────────────────────────────────────────────────────────────
-bool CelestiaOpenXR::pollEvents() {
+bool CelestiaOpenXR::pollEvents(JNIEnv* env) {
     XrEventDataBuffer event{XR_TYPE_EVENT_DATA_BUFFER};
 
     while (xrPollEvent(instance, &event) == XR_SUCCESS) {
@@ -939,10 +951,14 @@ bool CelestiaOpenXR::pollEvents() {
             case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED: {
                 const auto& e = reinterpret_cast<XrEventDataSessionStateChanged&>(event);
                 handleSessionStateChange(e.state);
+                env->CallVoidMethod(javaObject, sessionFocusChangedMethod,
+                                    static_cast<jboolean>(e.state == XR_SESSION_STATE_FOCUSED));
                 break;
             }
             case XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING:
                 LOGI("Instance loss pending – requesting exit");
+                env->CallVoidMethod(javaObject, sessionFocusChangedMethod, static_cast<jboolean>(false));
+                runtimeTerminated = true;
                 exitRequested = true;
                 break;
             default:
@@ -973,6 +989,7 @@ void CelestiaOpenXR::handleSessionStateChange(XrSessionState newState) {
             break;
         case XR_SESSION_STATE_EXITING:
         case XR_SESSION_STATE_LOSS_PENDING:
+            runtimeTerminated = true;
             exitRequested = true;
             break;
         default:
@@ -1265,6 +1282,8 @@ Java_space_celestia_celestia_XRRenderer_c_1initialize(JNIEnv* env, jobject thiz,
     CelestiaOpenXR::engineStartedMethod = env->GetMethodID(clazz, "engineStarted", "(IFZ)Z");
     CelestiaOpenXR::controllerButtonMethod = env->GetMethodID(clazz, "controllerButton", "(IZ)V");
     CelestiaOpenXR::joystickAxisMethod = env->GetMethodID(clazz, "joystickAxis", "(IF)V");
+    CelestiaOpenXR::sessionFocusChangedMethod = env->GetMethodID(clazz, "sessionFocusChanged", "(Z)V");
+    CelestiaOpenXR::sessionEndedMethod = env->GetMethodID(clazz, "sessionEnded", "()V");
 }
 
 extern "C"
