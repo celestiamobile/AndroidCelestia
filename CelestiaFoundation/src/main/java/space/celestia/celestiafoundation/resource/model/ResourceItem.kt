@@ -26,7 +26,8 @@ class ResourceItem(
     val objectName: String? = null,
     val mainScriptName: String? = null,
     val minVersion: Long? = null,
-    val maxVersion: Long? = null
+    val maxVersion: Long? = null,
+    val preservedPaths: List<String>? = null
 ): Parcelable {
     fun supportsApiVersion(version: Int): Boolean =
         (minVersion == null || version >= minVersion) && (maxVersion == null || version <= maxVersion)

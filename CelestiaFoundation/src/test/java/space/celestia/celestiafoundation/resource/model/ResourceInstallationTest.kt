@@ -1,6 +1,7 @@
 package space.celestia.celestiafoundation.resource.model
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,11 +12,138 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 
 class ResourceInstallationTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
     private val preferences = HookPreferences()
+    private val sameFile: (File, File) -> Boolean = { first, second ->
+        Files.isSameFile(first.toPath(), second.toPath())
+    }
+
+    @Test
+    fun updatesPreserveGeneratedPathsButUninstallRemovesThem() {
+        for (type in listOf("script", "hook")) {
+            val parent = temporaryFolder.newFolder(type)
+            val destination = writeHook(parent, "A")
+            File(destination, "settings.json").writeText("user settings")
+            File(destination, "generated/cache").apply { parentFile!!.mkdirs() }.writeText("cache")
+            File(destination, "obsolete.lua").writeText("old")
+            val staging = temporaryFolder.newFolder("$type-staging")
+            File(staging, "main.lua").writeText("new")
+            val item = Json.decodeFromString<ResourceItem>(
+                """{"id":"A","name":"Script","type":"$type","item":"unused","preservedPaths":["generated/cache","settings.json","generated","missing"]}"""
+            )
+            File(staging, "description.json").writeText(Json.encodeToString(item))
+            val manager = ResourceManager(preferences).apply {
+                scriptDirectory = parent.path
+                hookDirectories = listOf(parent.path)
+            }
+
+            manager.commitInstallation(item, staging, destination, sameFile)
+
+            assertEquals("user settings", File(destination, "settings.json").readText())
+            assertEquals("cache", File(destination, "generated/cache").readText())
+            assertEquals("new", File(destination, "main.lua").readText())
+            assertFalse(File(destination, "obsolete.lua").exists())
+            assertFalse(File(destination, "missing").exists())
+            assertTrue(Json.decodeFromString<ResourceItem>(
+                File(destination, "description.json").readText()
+            ).preservedPaths!!.contains("settings.json"))
+            assertTrue(manager.uninstall(item))
+            assertFalse(destination.exists())
+        }
+    }
+
+    @Test
+    fun invalidOrConflictingPreservedPathsLeaveInstalledDataUntouched() {
+        val destination = temporaryFolder.newFolder("installed")
+        val staging = temporaryFolder.newFolder("staged")
+        File(destination, "settings.json").writeText("user settings")
+        File(staging, "settings.json").writeText("packaged")
+        for (path in listOf(
+            "", ".", "..", "../outside", "/absolute", "generated/../settings.json",
+            "generated//cache", "generated/", "generated\\cache", "C:/file",
+            "generated./cache", "generated /cache", "settings.json"
+        )) {
+            assertThrows(IOException::class.java) {
+                preserveResourcePaths(listOf(path), destination, staging, sameFile)
+            }
+            assertEquals("user settings", File(destination, "settings.json").readText())
+            assertEquals("packaged", File(staging, "settings.json").readText())
+        }
+    }
+
+    @Test
+    fun omittedPreservedPathsStillRemoveOldFilesDuringUpdates() {
+        val parent = temporaryFolder.newFolder("scripts")
+        val destination = File(parent, "A").apply { mkdir() }
+        File(destination, "settings.json").writeText("old")
+        val staging = temporaryFolder.newFolder("staging")
+        File(staging, "main.lua").writeText("new")
+        ResourceManager(preferences).commitInstallation(
+            ResourceItem("A", "Script", "script", "unused"), staging, destination
+        )
+        assertFalse(File(destination, "settings.json").exists())
+        assertTrue(File(destination, "main.lua").exists())
+    }
+
+    @Test
+    fun cancellingPreservationInterruptsCopyAndLeavesInstalledFilesUntouched() {
+        val installed = temporaryFolder.newFolder("installed")
+        val staging = temporaryFolder.newFolder("staged")
+        val contents = ByteArray(64 * 1024) { 42 }
+        File(installed, "cache").writeBytes(contents)
+        val item = ResourceItem("A", "Script", "script", "unused", preservedPaths = listOf("cache"))
+        var checks = 0
+
+        assertThrows(CancellationException::class.java) {
+            ResourceManager(preferences).commitInstallation(item, staging, installed, sameFile) {
+                if (++checks == 4) throw CancellationException("Cancelled during preservation")
+            }
+        }
+
+        assertTrue(File(installed, "cache").readBytes().contentEquals(contents))
+        assertTrue(File(staging, "cache").length() < contents.size)
+        assertTrue(staging.isDirectory)
+    }
+
+    @Test
+    fun preservesCaseAliasesWithoutDroppingDistinctCaseSensitivePaths() {
+        val installed = temporaryFolder.newFolder("installed")
+        val staging = temporaryFolder.newFolder("staged")
+        File(installed, "Settings.json").writeText("upper")
+        File(installed, "settings.json").writeText("lower")
+        File(installed, "Generated/cache").apply { parentFile!!.mkdirs() }.writeText("upper cache")
+        File(installed, "generated/cache").apply { parentFile!!.mkdirs() }.writeText("lower cache")
+        val paths = listOf("Generated", "generated/cache", "Settings.json", "settings.json")
+
+        preserveResourcePaths(paths, installed, staging, sameFile)
+
+        for (path in listOf("Generated/cache", "generated/cache", "Settings.json", "settings.json")) {
+            assertEquals(File(installed, path).readText(), File(staging, path).readText())
+        }
+    }
+
+    @Test
+    fun destinationAliasesCannotDiscardDistinctSourceFiles() {
+        val installed = temporaryFolder.newFolder("installed")
+        val staging = temporaryFolder.newFolder("staged")
+        File(installed, "first").writeText("first")
+        File(installed, "second").writeText("second")
+        File(staging, "second").writeText("existing")
+
+        assertThrows(IOException::class.java) {
+            preserveResourcePaths(listOf("first", "second"), installed, staging, sameFile = { first, second ->
+                if (first.parentFile == staging && second.parentFile == staging) true
+                else Files.isSameFile(first.toPath(), second.toPath())
+            })
+        }
+
+        assertEquals("first", File(installed, "first").readText())
+        assertEquals("second", File(installed, "second").readText())
+    }
 
     @Test
     fun respectsOptionalApiVersionBoundsFromItemMetadata() {

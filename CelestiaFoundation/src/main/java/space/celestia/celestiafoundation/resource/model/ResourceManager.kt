@@ -12,6 +12,8 @@ package space.celestia.celestiafoundation.resource.model
 import android.content.SharedPreferences
 import android.icu.text.Collator
 import android.icu.text.RuleBasedCollator
+import android.system.ErrnoException
+import android.system.Os
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +54,88 @@ internal fun commitResourceInstallation(stagingDirectory: File, destinationDirec
     }
     if (replacing && !backupDirectory.deleteRecursively()) {
         Log.w("ResourceManager", "Unable to remove installation backup $backupDirectory")
+    }
+}
+
+private fun samePreservedResourceFile(first: File, second: File): Boolean {
+    try {
+        val firstStatus = Os.stat(first.path)
+        val secondStatus = Os.stat(second.path)
+        return firstStatus.st_dev == secondStatus.st_dev && firstStatus.st_ino == secondStatus.st_ino
+    } catch (error: ErrnoException) {
+        throw IOException("Unable to compare preserved paths: $first and $second", error)
+    }
+}
+
+internal fun preserveResourcePaths(
+    paths: List<String>, installedDirectory: File, stagingDirectory: File,
+    sameFile: (File, File) -> Boolean = ::samePreservedResourceFile,
+    checkCancellation: () -> Unit = {}
+) {
+    val selected = mutableListOf<String>()
+    for (path in paths.distinct().sortedBy { it.count { character -> character == '/' } }) {
+        val components = path.split('/')
+        if (path.isEmpty() || path.any { it == '\\' || it == ':' || it.isISOControl() } ||
+            components.any { it.isEmpty() || it.endsWith('.') || it.endsWith(' ') }) {
+            throw IOException("Invalid preserved path: $path")
+        }
+        if (selected.none { path.startsWith("$it/") }) selected.add(path)
+    }
+
+    fun copy(source: File, target: File) {
+        checkCancellation()
+        if (target.exists()) {
+            throw IOException("Preserved path conflicts with new contents: $target")
+        }
+        if (source.isDirectory) {
+            if (!target.mkdir()) throw IOException("Unable to create preserved directory: $target")
+            val children = source.listFiles() ?: throw IOException("Unable to list preserved directory: $source")
+            for (child in children) copy(child, File(target, child.name))
+        } else if (source.isFile) {
+            if (!target.createNewFile()) throw IOException("Unable to create preserved file: $target")
+            source.inputStream().use { input ->
+                target.outputStream().use { output ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        checkCancellation()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                    }
+                }
+            }
+        } else {
+            throw IOException("Unsupported preserved file: $source")
+        }
+    }
+
+    val copiedPaths = mutableListOf<Pair<File, File>>()
+    preserved@ for (path in selected) {
+        checkCancellation()
+        val source = File(installedDirectory, path)
+        if (!source.exists()) continue
+        val target = File(stagingDirectory, path)
+        if (target.exists() && copiedPaths.isNotEmpty()) {
+            var sourceAncestor = source
+            var targetAncestor = target
+            var remaining = path.count { it == '/' } + 1
+            while (remaining-- > 0) {
+                for ((copiedSource, copiedTarget) in copiedPaths) {
+                    if (sameFile(targetAncestor, copiedTarget)) {
+                        if (sameFile(sourceAncestor, copiedSource)) continue@preserved
+                        throw IOException("Distinct preserved paths collide at: $target")
+                    }
+                }
+                sourceAncestor = sourceAncestor.parentFile ?: throw IOException("Missing source parent: $source")
+                targetAncestor = targetAncestor.parentFile ?: throw IOException("Missing target parent: $target")
+            }
+        }
+        val parent = target.parentFile ?: throw IOException("Missing preserved path parent: $target")
+        if (!parent.isDirectory && !parent.mkdirs()) {
+            throw IOException("Unable to create preserved path parent: $parent")
+        }
+        copy(source, target)
+        copiedPaths.add(source to target)
     }
 }
 
@@ -258,7 +342,19 @@ class ResourceManager(private val preferences: SharedPreferences) {
         return preferences.getString("installedHooks", null)?.let { json.decodeFromString(it) } ?: emptyMap()
     }
 
-    internal fun commitInstallation(item: ResourceItem, stagingDirectory: File, destinationDirectory: File) {
+    internal fun commitInstallation(
+        item: ResourceItem, stagingDirectory: File, destinationDirectory: File,
+        sameFile: (File, File) -> Boolean = ::samePreservedResourceFile,
+        checkCancellation: () -> Unit = {}
+    ) {
+        if (item.type == "script" || item.type == "hook") {
+            preserveResourcePaths(
+                item.preservedPaths.orEmpty(), destinationDirectory, stagingDirectory,
+                sameFile = sameFile,
+                checkCancellation = checkCancellation
+            )
+        }
+        checkCancellation()
         if (item.type == "hook" && !isInstalled(item)) {
             setHookEnabled(item.id, false)
         }
@@ -380,7 +476,8 @@ class ResourceManager(private val preferences: SharedPreferences) {
             errorContext = ErrorContext.WriteFile(unzipDestination.path)
             File(stagingDirectory, "description.json").writeText(json.encodeToString(item))
             currentCoroutineContext().ensureActive()
-            commitInstallation(item, stagingDirectory, unzipDestination)
+            val context = currentCoroutineContext()
+            commitInstallation(item, stagingDirectory, unzipDestination) { context.ensureActive() }
             return Result.Success
         } catch (e: CancellationException) {
             throw e
