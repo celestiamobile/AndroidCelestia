@@ -380,6 +380,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/referencemark.h
         ${CELESTIA_SRC_DIR}/celengine/rendcontext.cpp
         ${CELESTIA_SRC_DIR}/celengine/rendcontext.h
+        ${CELESTIA_SRC_DIR}/celengine/radiometry.h
         ${CELESTIA_SRC_DIR}/celengine/render.cpp
         ${CELESTIA_SRC_DIR}/celengine/render.h
         ${CELESTIA_SRC_DIR}/celengine/renderflags.h
