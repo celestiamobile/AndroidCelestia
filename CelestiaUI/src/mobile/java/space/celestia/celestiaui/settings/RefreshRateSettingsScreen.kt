@@ -12,10 +12,7 @@ package space.celestia.celestiaui.settings
 import android.os.Build
 import android.view.Display
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,11 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
-import androidx.compose.ui.res.dimensionResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import space.celestia.celestia.Renderer
-import space.celestia.celestiaui.R
 import space.celestia.celestiaui.compose.RadioButtonRow
+import space.celestia.celestiaui.compose.groupedItems
+import space.celestia.celestiaui.compose.groupedListContentPadding
 import space.celestia.celestiaui.settings.viewmodel.SettingsViewModel
 import space.celestia.celestiaui.utils.CelestiaString
 import space.celestia.celestiaui.utils.PreferenceManager
@@ -59,26 +56,18 @@ fun RefreshRateSettingsScreen(paddingValues: PaddingValues, providePreferredDisp
 
     val (options, max) = availableRefreshRates()?: return
     val nestedScrollInterop = rememberNestedScrollInteropConnection()
-    LazyColumn(modifier = Modifier.nestedScroll(nestedScrollInterop), contentPadding = paddingValues) {
-        item {
-            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.list_spacing_short)))
-            RadioButtonRow(primaryText = CelestiaString("Maximum (%s FPS)", "").format(numberFormat.format(max)), selected = currentRefreshRateOption == Renderer.FRAME_MAX) {
-                viewModel.appSettings[PreferenceManager.PredefinedKey.FrameRateOption] = Renderer.FRAME_MAX.toString()
-                currentRefreshRateOption = Renderer.FRAME_MAX
-                refreshRateChanged(Renderer.FRAME_MAX)
+    LazyColumn(modifier = Modifier.nestedScroll(nestedScrollInterop), contentPadding = groupedListContentPadding(paddingValues)) {
+        groupedItems(items = listOf(Pair(Renderer.FRAME_MAX, max)) + options) { (option, rate) ->
+            val title = if (option == Renderer.FRAME_MAX) {
+                CelestiaString("Maximum (%s FPS)", "").format(numberFormat.format(rate))
+            } else {
+                CelestiaString("%s FPS", "").format(numberFormat.format(rate))
             }
-        }
-
-        items(options) {
-            RadioButtonRow(primaryText = CelestiaString("%s FPS", "").format(numberFormat.format(it.second)), selected = currentRefreshRateOption == it.first) {
-                viewModel.appSettings[PreferenceManager.PredefinedKey.FrameRateOption] = it.first.toString()
-                currentRefreshRateOption = it.first
-                refreshRateChanged(it.first)
+            RadioButtonRow(primaryText = title, selected = currentRefreshRateOption == option) {
+                viewModel.appSettings[PreferenceManager.PredefinedKey.FrameRateOption] = option.toString()
+                currentRefreshRateOption = option
+                refreshRateChanged(option)
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.list_spacing_tall)))
         }
     }
 }
