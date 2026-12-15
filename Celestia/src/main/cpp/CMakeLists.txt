@@ -491,6 +491,13 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celmath/vecgl.h
         )
 
+if (EXISTS "${CELESTIA_SRC_DIR}/celengine/autoexposure.cpp")
+    list(APPEND CELESTIA_SOURCES
+            ${CELESTIA_SRC_DIR}/celengine/autoexposure.cpp
+            ${CELESTIA_SRC_DIR}/celengine/autoexposure.h
+            )
+endif()
+
 
 set(CELESTIA_JNI_DIR ${CMAKE_SOURCE_DIR})
 
