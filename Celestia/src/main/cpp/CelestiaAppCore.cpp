@@ -9,6 +9,7 @@
 
 #include "CelestiaSelection.h"
 #include <array>
+#include <cmath>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -1379,6 +1380,47 @@ extern "C" JNIEXPORT jfloat JNICALL
 Java_space_celestia_celestia_AppCore_c_1getStarExposure(JNIEnv *env, jclass clazz, jlong pointer) {
     auto core = fromHandle<CelestiaCore>(pointer);
     return core->getRenderer()->getStarExposure();
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setExposureMode(JNIEnv *, jclass, jlong pointer, jint value) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setExposureMode(
+        celestia::gl::sRGBRendering ? static_cast<ExposureMode>(value) : ExposureMode::Legacy);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_space_celestia_celestia_AppCore_c_1getExposureMode(JNIEnv *, jclass, jlong pointer) {
+    return static_cast<jint>(fromHandle<CelestiaCore>(pointer)->getRenderer()->getExposureMode());
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setCameraExposureEV(JNIEnv *, jclass, jlong pointer, jfloat value) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setCameraExposure(std::exp2(value));
+}
+
+extern "C" JNIEXPORT jfloat JNICALL
+Java_space_celestia_celestia_AppCore_c_1getCameraExposureEV(JNIEnv *, jclass, jlong pointer) {
+    return std::log2(fromHandle<CelestiaCore>(pointer)->getRenderer()->getCameraExposure());
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setAutoExposureCompensation(JNIEnv *, jclass, jlong pointer, jfloat value) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setAutoExposureCompensation(value);
+}
+
+extern "C" JNIEXPORT jfloat JNICALL
+Java_space_celestia_celestia_AppCore_c_1getAutoExposureCompensation(JNIEnv *, jclass, jlong pointer) {
+    return fromHandle<CelestiaCore>(pointer)->getRenderer()->getAutoExposureCompensation();
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setAutoExposureMeteringRate(JNIEnv *, jclass, jlong pointer, jint value) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setAutoExposureMeteringRate(value);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_space_celestia_celestia_AppCore_c_1getAutoExposureMeteringRate(JNIEnv *, jclass, jlong pointer) {
+    return fromHandle<CelestiaCore>(pointer)->getRenderer()->getAutoExposureMeteringRate();
 }
 
 extern "C" JNIEXPORT void JNICALL

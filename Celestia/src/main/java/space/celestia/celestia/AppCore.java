@@ -1014,6 +1014,26 @@ public class AppCore {
     private static native void c_setStarExposure(long pointer, float starExposure);
     private static native float c_getStarExposure(long pointer);
 
+    public void setExposureMode(int mode) { c_setExposureMode(pointer, mode); }
+    public int getExposureMode() { return c_getExposureMode(pointer); }
+    private static native void c_setExposureMode(long pointer, int mode);
+    private static native int c_getExposureMode(long pointer);
+
+    public void setCameraExposureEV(double ev) { c_setCameraExposureEV(pointer, (float)ev); }
+    public double getCameraExposureEV() { return c_getCameraExposureEV(pointer); }
+    private static native void c_setCameraExposureEV(long pointer, float ev);
+    private static native float c_getCameraExposureEV(long pointer);
+
+    public void setAutoExposureCompensation(double ev) { c_setAutoExposureCompensation(pointer, (float)ev); }
+    public double getAutoExposureCompensation() { return c_getAutoExposureCompensation(pointer); }
+    private static native void c_setAutoExposureCompensation(long pointer, float ev);
+    private static native float c_getAutoExposureCompensation(long pointer);
+
+    public void setAutoExposureMeteringRate(int hz) { c_setAutoExposureMeteringRate(pointer, hz); }
+    public int getAutoExposureMeteringRate() { return c_getAutoExposureMeteringRate(pointer); }
+    private static native void c_setAutoExposureMeteringRate(long pointer, int hz);
+    private static native int c_getAutoExposureMeteringRate(long pointer);
+
     public void setToneMapping(int toneMapping) { c_setToneMapping(pointer, toneMapping); }
     public int getToneMapping() { return c_getToneMapping(pointer); }
     private static native void c_setToneMapping(long pointer, int toneMapping);

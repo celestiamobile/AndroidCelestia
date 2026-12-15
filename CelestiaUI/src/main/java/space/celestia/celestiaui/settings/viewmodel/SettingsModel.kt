@@ -134,6 +134,8 @@ enum class SettingsKey : PreferenceManager.Key {
     ShowAutoMag,
     ShowSmoothLines,
     ToneMapping,
+    ExposureMode,
+    AutoExposureMeteringRate,
     EnableReverseWheel,
     EnableRayBasedDragging,
     EnableFocusZooming,
@@ -165,6 +167,8 @@ enum class SettingsKey : PreferenceManager.Key {
     StarMaxIrradiance,
     StarDimClipFactor,
     StarExposure,
+    CameraExposureEV,
+    AutoExposureCompensation,
     Exposure;
 
     val displayName: String
@@ -289,6 +293,10 @@ enum class SettingsKey : PreferenceManager.Key {
             ShowAutoMag -> CelestiaString("Auto Mag", "Auto mag for star display")
             ShowSmoothLines -> CelestiaString("Smooth Lines", "Smooth lines for rendering")
             ToneMapping -> CelestiaString("Tone Mapping", "")
+            ExposureMode -> CelestiaString("Camera Exposure (Experimental)", "Output rendering settings")
+            CameraExposureEV -> CelestiaString("Camera Exposure (EV)", "Camera exposure setting")
+            AutoExposureCompensation -> CelestiaString("Exposure Compensation (EV)", "Camera exposure setting")
+            AutoExposureMeteringRate -> CelestiaString("Metering Rate (Hz)", "Camera exposure setting")
             SceneMSAA -> CelestiaString("Scene anti-aliasing", "Anti-aliasing for the rendered scene")
             EnableReverseWheel -> CelestiaString("Reverse Mouse Wheel", "")
             EnableRayBasedDragging -> CelestiaString("Ray-Based Dragging", "")
@@ -468,6 +476,8 @@ enum class SettingsKey : PreferenceManager.Key {
                 ScriptRunMode,
                 StarColors,
                 ToneMapping,
+                ExposureMode,
+                AutoExposureMeteringRate,
             )
 
         val allDoubleCases: List<SettingsKey>
@@ -482,6 +492,8 @@ enum class SettingsKey : PreferenceManager.Key {
                 StarMaxIrradiance,
                 StarDimClipFactor,
                 StarExposure,
+                CameraExposureEV,
+                AutoExposureCompensation,
                 Exposure,
             )
     }
@@ -518,7 +530,8 @@ class SettingsSliderItem(
     val minValue: Double = 0.0,
     val maxValue: Double = 1.0,
     val isLogarithmic: Boolean = false,
-    val subtitle: String? = null
+    val subtitle: String? = null,
+    val steps: Int = 0,
 ) : SettingsItem {
     val key: String = internalKey.valueString
 
@@ -625,11 +638,12 @@ class SettingsSelectionSingleItem(
     private val displayName: String,
     val options: List<Pair<Int, String>>,
     val defaultSelection: Int,
+    val optionSubtitles: Map<Int, String> = emptyMap(),
 ) : SettingsItem {
     override val name: String
         get() = displayName
 
-    constructor(key: SettingsKey, displayName: String, options: List<Pair<Int, String>>, defaultSelection: Int) : this(key.valueString, displayName, options, defaultSelection)
+    constructor(key: SettingsKey, displayName: String, options: List<Pair<Int, String>>, defaultSelection: Int, optionSubtitles: Map<Int, String> = emptyMap()) : this(key.valueString, displayName, options, defaultSelection, optionSubtitles)
 }
 
 class SettingsCurrentTimeItem : SettingsItem {

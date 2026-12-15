@@ -175,7 +175,7 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
             }
             for ((optionIndex, option) in item.options.withIndex()) {
                 GroupedListItem(index + optionIndex, count) {
-                    RadioButtonRow(primaryText = option.second, selected = option.first == selected) {
+                    RadioButtonRow(primaryText = option.second, secondaryText = item.optionSubtitles[option.first], selected = option.first == selected) {
                         selected = option.first
                         viewModel.coreSettings[PreferenceManager.CustomKey(item.key)] = option.first.toString()
                         viewModel.refreshSettingVisibility()
@@ -302,6 +302,7 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
                 secondaryText = item.subtitle,
                 value = value,
                 valueRange = valueRange,
+                steps = item.steps,
                 valueText = valueFormatter.format(sliderToActual(value)),
                 onValueChange = { newValue ->
                     value = newValue

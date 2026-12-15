@@ -5,12 +5,17 @@ import space.celestia.celestiaui.utils.PreferenceManager
 
 private val shadowMapSizes = listOf(0, 1024, 2048, 4096, 8192)
 
-private fun isPointSpreadFunctionStarStyle(viewModel: SettingsViewModel): Boolean {
-    val key = SettingsKey.StarStyle.valueString
-    val value = viewModel.coreSettings[PreferenceManager.CustomKey(key)]?.toIntOrNull()
-        ?: viewModel.appCore.getIntValueForField(key)
-    return value == 3
-}
+private fun SettingsViewModel.intSetting(key: SettingsKey): Int =
+    coreSettings[PreferenceManager.CustomKey(key.valueString)]?.toIntOrNull()
+        ?: appCore.getIntValueForField(key.valueString)
+
+private fun isPointSpreadFunctionStarStyle(viewModel: SettingsViewModel): Boolean =
+    viewModel.intSetting(SettingsKey.StarStyle) == 3
+
+private fun SettingsViewModel.srgbEnabled() =
+    appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true"
+
+private fun SettingsViewModel.exposureMode() = if (srgbEnabled()) intSetting(SettingsKey.ExposureMode) else 0
 
 val commonRendererItems: List<SettingsItem> = listOf(
     SettingsCommonItem(
@@ -33,7 +38,7 @@ val commonRendererItems: List<SettingsItem> = listOf(
                     SettingsSliderItem(SettingsKey.StarOptimization, 0.05, 1.0, subtitle = CelestiaString("Extent of the eye PSF glow around bright stars. Lower values widen the glow at higher GPU cost.", "PSF star setting footnote")).visibleWhen { isPointSpreadFunctionStarStyle(it) },
                     SettingsSliderItem(SettingsKey.StarMaxIrradiance, 1.0, 1000000.0, isLogarithmic = true, subtitle = CelestiaString("Soft upper limit on per-star peak irradiance to prevent bloom saturation.", "PSF star setting footnote")).visibleWhen { isPointSpreadFunctionStarStyle(it) },
                     SettingsSliderItem(SettingsKey.StarDimClipFactor, 1.0, 100.0, subtitle = CelestiaString("Soft-clips dim stars below this multiple of the perceptual visibility floor.", "PSF star setting footnote")).visibleWhen { isPointSpreadFunctionStarStyle(it) },
-                    SettingsSliderItem(SettingsKey.StarExposure, 0.01, 1000000.0, isLogarithmic = true, subtitle = CelestiaString("Brightness multiplier applied to every star, extending the visible magnitude limit.", "PSF star setting footnote")).visibleWhen { isPointSpreadFunctionStarStyle(it) },
+                    SettingsSliderItem(SettingsKey.StarExposure, 0.01, 1000000.0, isLogarithmic = true, subtitle = CelestiaString("Brightness multiplier applied to every star, extending the visible magnitude limit.", "PSF star setting footnote")).visibleWhen { isPointSpreadFunctionStarStyle(it) && it.exposureMode() == 0 },
                 )
             ),
             SettingsCommonItem.Section(
@@ -127,7 +132,7 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
         listOf(
             SettingsCommonItem.Section(
                 rows = listOf(
-                    SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.SRGBRendering, CelestiaString("sRGB Rendering (Experimental)", "")),
+                    SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.SRGBRendering, CelestiaString("sRGB Rendering", "")),
                 ),
                 footer = Footer.Text(CelestiaString("Changes to sRGB rendering take effect after a restart.", "Output rendering settings footnote"))
             ),
@@ -139,19 +144,46 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                         Pair(1, CelestiaString("Exponential", "Tone mapping mode")),
                         Pair(2, CelestiaString("ACES (fitted)", "Tone mapping mode")),
                         Pair(3, CelestiaString("Reinhard", "Tone mapping mode")),
-                    ), displayName = SettingsKey.ToneMapping.displayName, defaultSelection = 0).visibleWhen { viewModel ->
-                        viewModel.appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true"
-                    },
+                    ), displayName = SettingsKey.ToneMapping.displayName, defaultSelection = 0).visibleWhen { it.srgbEnabled() },
                 ),
             ),
             SettingsCommonItem.Section(
                 rows = listOf(
                     SettingsSliderItem(SettingsKey.Exposure, 0.01, 100.0, isLogarithmic = true).visibleWhen { viewModel ->
-                        val srgbEnabled = viewModel.appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true"
-                        val toneMapping = viewModel.coreSettings[PreferenceManager.CustomKey(SettingsKey.ToneMapping.valueString)]?.toIntOrNull()
-                            ?: viewModel.appCore.getIntValueForField(SettingsKey.ToneMapping.valueString)
-                        srgbEnabled && toneMapping > 0
+                        viewModel.srgbEnabled() && viewModel.intSetting(SettingsKey.ToneMapping) > 0
                     },
+                ),
+            ),
+            SettingsCommonItem.Section(
+                header = SettingsKey.ExposureMode.displayName,
+                rows = listOf(
+                    SettingsSelectionSingleItem(
+                        key = SettingsKey.ExposureMode,
+                        displayName = SettingsKey.ExposureMode.displayName,
+                        options = listOf(
+                            0 to CelestiaString("Legacy", "Exposure mode"),
+                            1 to CelestiaString("Manual", "Exposure mode"),
+                            2 to CelestiaString("Auto", "Exposure mode"),
+                        ),
+                        optionSubtitles = mapOf(
+                            0 to CelestiaString("Adjust star brightness separately from the rest of the scene.", "Legacy exposure description"),
+                            1 to CelestiaString("Keep exposure fixed as the scene changes.", "Manual exposure mode description"),
+                            2 to CelestiaString("Adjust exposure automatically as the scene changes.", "Auto exposure description"),
+                        ),
+                        defaultSelection = 0,
+                    ).visibleWhen { it.srgbEnabled() },
+                    SettingsSliderItem(
+                        SettingsKey.CameraExposureEV, -40.0, 40.0, steps = 159,
+                        subtitle = CelestiaString("Set exposure for the entire scene. Each increase of 1 EV doubles the exposure.", "Manual exposure description"),
+                    ).visibleWhen { it.exposureMode() == 1 },
+                    SettingsSliderItem(
+                        SettingsKey.AutoExposureCompensation, -6.0, 6.0, steps = 47,
+                        subtitle = CelestiaString("Use positive values to brighten the automatic exposure or negative values to darken it.", "Exposure compensation description"),
+                    ).visibleWhen { it.exposureMode() == 2 },
+                    SettingsIntegerSliderItem(
+                        SettingsKey.AutoExposureMeteringRate, 1, 30,
+                        subtitle = CelestiaString("How often to measure scene brightness. Higher rates detect changes sooner but use more GPU power.", "Metering rate description"),
+                    ).visibleWhen { it.exposureMode() == 2 },
                 ),
             ),
         ) + extraSections
