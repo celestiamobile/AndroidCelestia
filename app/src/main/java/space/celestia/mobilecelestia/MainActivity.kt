@@ -1810,13 +1810,13 @@ class MainActivity : AppCompatActivity(),
         shareURLDirect(urlAndName.second, urlAndName.first)
     }
 
-    private fun shareImage() = lifecycleScope.launch {
+    private fun shareImage(transparent: Boolean = false) = lifecycleScope.launch {
         val directory = File(cacheDir, "screenshots")
         if (!directory.exists())
             directory.mkdir()
 
         val file = File(directory, "${UUID.randomUUID()}.png")
-        val success = renderer.saveScreenshotAsync(file.absolutePath, AppCore.IMAGE_TYPE_PNG)
+        val success = renderer.saveScreenshotAsync(file.absolutePath, AppCore.IMAGE_TYPE_PNG, transparent)
         if (success) {
             shareFile(file, "image/png")
         } else {
@@ -1887,7 +1887,21 @@ class MainActivity : AppCompatActivity(),
                     )
                 ) {
                     showCelestiaPlus.value?.let { show ->
-                        MenuScreen(if (show) listOf(listOf(ToolbarAction.CelestiaPlus)) else listOf()) { action ->
+                        MenuScreen(
+                            if (show) listOf(listOf(ToolbarAction.CelestiaPlus)) else listOf(),
+                            shareImage = { transparent ->
+                                lifecycleScope.launch {
+                                    hideOverlay(true)
+                                    shareImage(transparent)
+                                }
+                            },
+                            shareURL = {
+                                lifecycleScope.launch {
+                                    hideOverlay(true)
+                                    shareURL()
+                                }
+                            }
+                        ) { action ->
                             toolbarActionSelected(action)
                         }
                     }

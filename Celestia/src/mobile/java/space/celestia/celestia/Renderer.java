@@ -75,6 +75,12 @@ public class Renderer implements AutoCloseable {
     public void saveScreenshot(@NonNull String path, int imageType,
                                @NonNull CancellationSignal cancellation,
                                @NonNull ScreenshotCallback callback) {
+        saveScreenshot(path, imageType, false, cancellation, callback);
+    }
+
+    public void saveScreenshot(@NonNull String path, int imageType, boolean transparent,
+                               @NonNull CancellationSignal cancellation,
+                               @NonNull ScreenshotCallback callback) {
         if (cancellation.isCanceled()) return;
         enqueueTask(() -> {
             if (cancellation.isCanceled()) return;
@@ -82,7 +88,7 @@ public class Renderer implements AutoCloseable {
                 if (cancellation.isCanceled()) return;
                 if (!frameAvailable)
                     Log.e("Renderer", "Unable to capture screenshot: no rendered frame is available");
-                callback.call(frameAvailable && c_saveScreenshot(pointer, path, imageType));
+                callback.call(frameAvailable && c_saveScreenshot(pointer, path, imageType, transparent));
             });
         });
     }
@@ -195,5 +201,5 @@ public class Renderer implements AutoCloseable {
     private native float c_getRenderingScaleX(long pointer);
     private native float c_getRenderingScaleY(long pointer);
     private native boolean c_hasPresentationSurface(long pointer);
-    private native boolean c_saveScreenshot(long pointer, String path, int imageType);
+    private native boolean c_saveScreenshot(long pointer, String path, int imageType, boolean transparent);
 }

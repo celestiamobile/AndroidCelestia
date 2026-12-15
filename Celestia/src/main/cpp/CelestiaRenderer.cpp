@@ -19,8 +19,10 @@
 #include <epoxy/gl.h>
 #include <swappy/swappyGL.h>
 #include <swappy/swappyGL_extra.h>
+#include <celengine/render.h>
 #include <celestia/celestiacore.h>
 #include <celimage/image.h>
+#include <celimage/imageformats.h>
 
 #include <android/log.h>
 
@@ -192,6 +194,7 @@ bool CelestiaRenderer::initialize()
                 EGL_BLUE_SIZE, 8,
                 EGL_GREEN_SIZE, 8,
                 EGL_RED_SIZE, 8,
+                EGL_ALPHA_SIZE, 8,
                 EGL_DEPTH_SIZE, 16,
                 EGL_SAMPLES, 4,
                 EGL_SAMPLE_BUFFERS, 1,
@@ -202,6 +205,7 @@ bool CelestiaRenderer::initialize()
                 EGL_BLUE_SIZE, 8,
                 EGL_GREEN_SIZE, 8,
                 EGL_RED_SIZE, 8,
+                EGL_ALPHA_SIZE, 8,
                 EGL_DEPTH_SIZE, 16,
                 EGL_NONE
         };
@@ -1018,7 +1022,7 @@ extern "C"
 JNIEXPORT jboolean JNICALL
 Java_space_celestia_celestia_Renderer_c_1saveScreenshot(JNIEnv *env, jobject thiz,
                                                        jlong pointer, jstring file_path,
-                                                       jint image_type) {
+                                                       jint image_type, jboolean transparent) {
     const char *c_path = env->GetStringUTFChars(file_path, nullptr);
     if (c_path == nullptr)
         return JNI_FALSE;
@@ -1030,6 +1034,11 @@ Java_space_celestia_celestia_Renderer_c_1saveScreenshot(JNIEnv *env, jobject thi
     if (!celestia::engine::Image::canSave(type))
     {
         LOG_ERROR("Unable to capture screenshot: unsupported image type");
+        return JNI_FALSE;
+    }
+    if (transparent && type != ContentType::PNG)
+    {
+        LOG_ERROR("Unable to capture transparent screenshot: PNG is required");
         return JNI_FALSE;
     }
 
@@ -1064,10 +1073,29 @@ Java_space_celestia_celestia_Renderer_c_1saveScreenshot(JNIEnv *env, jobject thi
         return JNI_FALSE;
     }
 
+    if (transparent)
+        format = celestia::engine::PixelFormat::RGBA;
     celestia::engine::Image image(format, viewport[2], viewport[3]);
-    if (!renderer->core->captureImage(image.getPixels(), viewport, format))
+    const bool wasTransparent = renderer->core->getRenderer()->getTransparentBackground();
+    if (transparent)
+    {
+        renderer->core->getRenderer()->setTransparentBackground(true);
+        renderer->core->draw();
+    }
+    const bool captured = renderer->core->captureImage(image.getPixels(), viewport, format);
+    if (transparent)
+    {
+        renderer->core->getRenderer()->setTransparentBackground(wasTransparent);
+        renderer->core->draw();
+    }
+    if (!captured)
         return JNI_FALSE;
     guard.unlock();
+    if (transparent)
+    {
+        celestia::engine::unpremultiplyRGBA(image);
+        return celestia::engine::SavePNGImage(path, image, true) ? JNI_TRUE : JNI_FALSE;
+    }
     bool result = image.save(path, type);
     return result ? JNI_TRUE : JNI_FALSE;
 }

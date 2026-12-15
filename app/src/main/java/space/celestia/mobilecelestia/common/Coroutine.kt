@@ -15,11 +15,11 @@ class CelestiaExecutor(private val renderer: Renderer): Executor {
     }
 }
 
-suspend fun Renderer.saveScreenshotAsync(path: String, imageType: Int): Boolean =
+suspend fun Renderer.saveScreenshotAsync(path: String, imageType: Int, transparent: Boolean = false): Boolean =
     suspendCancellableCoroutine { continuation ->
         val cancellation = CancellationSignal()
         continuation.invokeOnCancellation { cancellation.cancel() }
-        saveScreenshot(path, imageType, cancellation) { success ->
+        saveScreenshot(path, imageType, transparent, cancellation) { success ->
             continuation.resume(success)
         }
     }
