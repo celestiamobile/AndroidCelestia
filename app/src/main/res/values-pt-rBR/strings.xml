@@ -12,9 +12,9 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">pt_BR</string>
-    <string name="privacy_policy_alert_title">Política de Privacidade e Contrato de Serviço</string>
-    <string name="privacy_policy_alert_detail">Leia atentamente a Política de Privacidade e o Contrato de Serviço.</string>
-    <string name="privacy_policy_alert_show_policy_button_title">Ver Política</string>
+    <string name="privacy_policy_alert_title">Política de Privacidade</string>
+    <string name="privacy_policy_alert_detail">Leia atentamente a Política de Privacidade.</string>
+    <string name="privacy_policy_alert_show_policy_button_title">Ver Política de Privacidade</string>
     <string name="privacy_policy_alert_accept_button_title">Concordar</string>
     <string name="privacy_policy_alert_decline_button_title">Agora Não</string>
     <string name="subscription_offer_price_template_per_year">%s/ano</string>

@@ -12,8 +12,8 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">de</string>
-    <string name="privacy_policy_alert_title">Datenschutzerklärung und Nutzungsvereinbarung</string>
-    <string name="privacy_policy_alert_detail">Bitte lesen Sie die Datenschutzerklärung und die Nutzungsvereinbarung sorgfältig durch.</string>
+    <string name="privacy_policy_alert_title">Datenschutzerklärung</string>
+    <string name="privacy_policy_alert_detail">Bitte lesen Sie die Datenschutzerklärung sorgfältig durch.</string>
     <string name="privacy_policy_alert_show_policy_button_title">Datenschutzerklärung anzeigen</string>
     <string name="privacy_policy_alert_accept_button_title">Zustimmen</string>
     <string name="privacy_policy_alert_decline_button_title">Jetzt nicht</string>

@@ -12,9 +12,9 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">ja</string>
-    <string name="privacy_policy_alert_title">プライバシーポリシーと利用規約</string>
-    <string name="privacy_policy_alert_detail">プライバシーポリシーと利用規約をよくお読みください。</string>
-    <string name="privacy_policy_alert_show_policy_button_title">ポリシーを見る</string>
+    <string name="privacy_policy_alert_title">プライバシーポリシー</string>
+    <string name="privacy_policy_alert_detail">プライバシーポリシーをよくお読みください。</string>
+    <string name="privacy_policy_alert_show_policy_button_title">プライバシーポリシーを見る</string>
     <string name="privacy_policy_alert_accept_button_title">同意する</string>
     <string name="privacy_policy_alert_decline_button_title">今はしない</string>
     <string name="subscription_offer_price_template_per_year">%s/年</string>

@@ -12,9 +12,9 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">ru</string>
-    <string name="privacy_policy_alert_title">Политика конфиденциальности и условия пользования</string>
-    <string name="privacy_policy_alert_detail">Пожалуйста, внимательно прочтите Политику конфиденциальности и Договор об оказании услуг.</string>
-    <string name="privacy_policy_alert_show_policy_button_title">Показать</string>
+    <string name="privacy_policy_alert_title">Политика конфиденциальности</string>
+    <string name="privacy_policy_alert_detail">Пожалуйста, внимательно прочтите Политику конфиденциальности.</string>
+    <string name="privacy_policy_alert_show_policy_button_title">Показать политику</string>
     <string name="privacy_policy_alert_accept_button_title">Принимаю</string>
     <string name="privacy_policy_alert_decline_button_title">Не сейчас</string>
     <string name="subscription_offer_price_template_per_year">%s/год</string>

@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">zh_TW</string>
-    <string name="privacy_policy_alert_title">隱私權政策與服務協議</string>
-    <string name="privacy_policy_alert_detail">請仔細閱讀隱私權政策與服務協議。</string>
-    <string name="privacy_policy_alert_show_policy_button_title">檢視協議</string>
+    <string name="privacy_policy_alert_title">隱私權政策</string>
+    <string name="privacy_policy_alert_detail">請仔細閱讀隱私權政策。</string>
+    <string name="privacy_policy_alert_show_policy_button_title">檢視隱私權政策</string>
     <string name="privacy_policy_alert_accept_button_title">同意</string>
     <string name="privacy_policy_alert_decline_button_title">暫不同意</string>
 

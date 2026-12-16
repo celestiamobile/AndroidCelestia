@@ -12,9 +12,9 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">ko</string>
-    <string name="privacy_policy_alert_title">개인정보 처리방침 및 이용약관</string>
-    <string name="privacy_policy_alert_detail">개인정보 처리방침 및 이용약관을 주의 깊게 읽어 주세요.</string>
-    <string name="privacy_policy_alert_show_policy_button_title">정책 보기</string>
+    <string name="privacy_policy_alert_title">개인정보 처리방침</string>
+    <string name="privacy_policy_alert_detail">개인정보 처리방침을 주의 깊게 읽어 주세요.</string>
+    <string name="privacy_policy_alert_show_policy_button_title">개인정보 처리방침 보기</string>
     <string name="privacy_policy_alert_accept_button_title">동의</string>
     <string name="privacy_policy_alert_decline_button_title">나중에</string>
     <string name="subscription_offer_price_template_per_year">%s/년</string>

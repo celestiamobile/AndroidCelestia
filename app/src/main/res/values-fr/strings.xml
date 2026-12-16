@@ -12,8 +12,8 @@
 <resources>
     <string name="app_name">Celestia</string>
     <string name="celestia_language">fr</string>
-    <string name="privacy_policy_alert_title">Politique de confidentialité et contrat de service</string>
-    <string name="privacy_policy_alert_detail">Veuillez lire attentivement la politique de confidentialité et le contrat de service.</string>
+    <string name="privacy_policy_alert_title">Politique de confidentialité</string>
+    <string name="privacy_policy_alert_detail">Veuillez lire attentivement la politique de confidentialité.</string>
     <string name="privacy_policy_alert_show_policy_button_title">Consulter la politique</string>
     <string name="privacy_policy_alert_accept_button_title">Accepter</string>
     <string name="privacy_policy_alert_decline_button_title">Pas maintenant</string>
