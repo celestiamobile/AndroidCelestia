@@ -244,6 +244,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/eclipticlinerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/galaxyrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/galaxyrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/galaxyvolumerenderer.cpp
+        ${CELESTIA_SRC_DIR}/celrender/galaxyvolumerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/globularrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/globularrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/largestarrenderer.cpp
@@ -327,6 +329,13 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/galaxy.h
         ${CELESTIA_SRC_DIR}/celengine/galaxyform.cpp
         ${CELESTIA_SRC_DIR}/celengine/galaxyform.h
+        ${CELESTIA_SRC_DIR}/celengine/galaxyirregular.cpp
+        ${CELESTIA_SRC_DIR}/celengine/galaxylight.cpp
+        ${CELESTIA_SRC_DIR}/celengine/galaxylight.h
+        ${CELESTIA_SRC_DIR}/celengine/galaxymodel.cpp
+        ${CELESTIA_SRC_DIR}/celengine/galaxymodel.h
+        ${CELESTIA_SRC_DIR}/celengine/galaxyphotometry.cpp
+        ${CELESTIA_SRC_DIR}/celengine/galaxyphotometry.h
         ${CELESTIA_SRC_DIR}/celengine/geometry.cpp
         ${CELESTIA_SRC_DIR}/celengine/geometry.h
         ${CELESTIA_SRC_DIR}/celengine/geometrytraits.h
