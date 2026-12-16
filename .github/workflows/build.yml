@@ -122,6 +122,10 @@ jobs:
           git checkout origin/${{ github.event.pull_request.base.ref }}
           cd ../CelestiaLocalization
           git checkout origin/${{ github.event.pull_request.base.ref }}
+          # Backport only the Android privacy wording for the OPPO rebuild.
+          if [[ "$GITHUB_HEAD_REF" == "fix/oppo-privacy-26.12.0" ]]; then
+            git restore --source=ffcecc617baeddfc45e0c37f66ba7248482ed006 -- android
+          fi
 
       - name: Checkout Content
         run: |
@@ -197,6 +201,9 @@ jobs:
         working-directory: '${{ github.workspace }}/AndroidCelestia'
         run: |
           BUILD_NUMBER=$((6661 + ${{ github.run_number }}))
+          if [[ "$GITHUB_HEAD_REF" == "fix/oppo-privacy-26.12.0" ]]; then
+            BUILD_NUMBER=7027  # 26.12.0 release (6661 + CI run 366)
+          fi
           sed -ie "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"${BUILD_NUMBER}\"/" app/src/main/AndroidManifest.xml
 
       - name: Set up Java 21
