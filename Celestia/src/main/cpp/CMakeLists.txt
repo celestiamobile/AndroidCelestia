@@ -509,6 +509,14 @@ if (EXISTS "${CELESTIA_SRC_DIR}/celengine/autoexposure.cpp")
             )
 endif()
 
+if (EXISTS "${CELESTIA_SRC_DIR}/celengine/multiscattering.cpp")
+    list(APPEND CELESTIA_SOURCES
+            ${CELESTIA_SRC_DIR}/celengine/multiscattering.cpp
+            ${CELESTIA_SRC_DIR}/celengine/multiscattering.h
+            ${CELESTIA_SRC_DIR}/celengine/scatteringcache.cpp
+            ${CELESTIA_SRC_DIR}/celengine/scatteringcache.h
+            )
+endif()
 
 set(CELESTIA_JNI_DIR ${CMAKE_SOURCE_DIR})
 
