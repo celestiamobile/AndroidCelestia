@@ -1019,6 +1019,11 @@ public class AppCore {
     private static native void c_setExposureMode(long pointer, int mode);
     private static native int c_getExposureMode(long pointer);
 
+    public void setBloomStrength(double strength) { c_setBloomStrength(pointer, (float)strength); }
+    public double getBloomStrength() { return c_getBloomStrength(pointer); }
+    private static native void c_setBloomStrength(long pointer, float strength);
+    private static native float c_getBloomStrength(long pointer);
+
     public void setCameraExposureEV(double ev) { c_setCameraExposureEV(pointer, (float)ev); }
     public double getCameraExposureEV() { return c_getCameraExposureEV(pointer); }
     private static native void c_setCameraExposureEV(long pointer, float ev);

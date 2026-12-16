@@ -285,6 +285,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/atmosphere.h
         ${CELESTIA_SRC_DIR}/celengine/axisarrow.cpp
         ${CELESTIA_SRC_DIR}/celengine/axisarrow.h
+        ${CELESTIA_SRC_DIR}/celengine/bloom.cpp
+        ${CELESTIA_SRC_DIR}/celengine/bloom.h
         ${CELESTIA_SRC_DIR}/celengine/body.cpp
         ${CELESTIA_SRC_DIR}/celengine/body.h
         ${CELESTIA_SRC_DIR}/celengine/boundaries.cpp
@@ -423,6 +425,15 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.cpp
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.h
         ${CELESTIA_SRC_DIR}/celengine/surface.h
+        ${CELESTIA_SRC_DIR}/celengine/terrain.cpp
+        ${CELESTIA_SRC_DIR}/celengine/terrain.h
+        ${CELESTIA_SRC_DIR}/celengine/terrainlod.cpp
+        ${CELESTIA_SRC_DIR}/celengine/terrainlod.h
+        ${CELESTIA_SRC_DIR}/celengine/terrainrenderer.cpp
+        ${CELESTIA_SRC_DIR}/celengine/terrainrenderer.h
+        ${CELESTIA_SRC_DIR}/celengine/terrainshader.h
+        ${CELESTIA_SRC_DIR}/celengine/terraintiles.cpp
+        ${CELESTIA_SRC_DIR}/celengine/terraintiles.h
         ${CELESTIA_SRC_DIR}/celengine/texmanager.cpp
         ${CELESTIA_SRC_DIR}/celengine/texmanager.h
         ${CELESTIA_SRC_DIR}/celengine/textlayout.cpp

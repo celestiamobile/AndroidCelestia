@@ -95,6 +95,7 @@
     "StarDimClipFactor": 10.0,
     "StarExposure": 20.0,
     "ToneMapping": 0,
+    "BloomStrength": 0.0,
     "ExposureMode": 0,
     "CameraExposureEV": 0.0,
     "AutoExposureCompensation": 0.0,

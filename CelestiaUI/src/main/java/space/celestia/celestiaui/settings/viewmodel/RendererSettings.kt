@@ -152,6 +152,10 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                     SettingsSliderItem(SettingsKey.Exposure, 0.01, 100.0, isLogarithmic = true).visibleWhen { viewModel ->
                         viewModel.srgbEnabled() && viewModel.intSetting(SettingsKey.ToneMapping) > 0
                     },
+                    SettingsSliderItem(
+                        SettingsKey.BloomStrength, 0.0, 1.0, steps = 19,
+                        subtitle = CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", "Bloom strength description"),
+                    ).visibleWhen { it.srgbEnabled() },
                 ),
             ),
             SettingsCommonItem.Section(
