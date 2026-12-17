@@ -123,6 +123,9 @@ jobs:
           cd ../CelestiaLocalization
           git checkout origin/${{ github.event.pull_request.base.ref }}
 
+      - name: Checkout cgltf
+        run: git -C Celestia submodule update --init -- thirdparty/cgltf
+
       - name: Checkout Content
         run: |
           cd CelestiaContent

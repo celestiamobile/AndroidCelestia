@@ -189,6 +189,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celmodel/modelfile.cpp
         ${CELESTIA_SRC_DIR}/celmodel/modelfile.h
         ${CELESTIA_SRC_DIR}/celmodel/model.h
+        ${CELESTIA_SRC_DIR}/celmodel/pbr.h
         ${CELESTIA_SRC_DIR}/celmodel/tangents.cpp
         )
 
@@ -657,6 +658,9 @@ add_library(
         celestia
         SHARED
         ${CELESTIA_SOURCES} )
+
+include("${CELESTIA_SRC_DIR}/celengine/gltf.cmake")
+celestia_add_gltf(celestia)
 
 find_library(
         log-lib
