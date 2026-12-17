@@ -345,6 +345,18 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/glmarker.cpp
         ${CELESTIA_SRC_DIR}/celengine/globular.cpp
         ${CELESTIA_SRC_DIR}/celengine/globular.h
+        ${CELESTIA_SRC_DIR}/celengine/cgltf.cpp
+        ${CELESTIA_SRC_DIR}/celengine/gltf.cpp
+        ${CELESTIA_SRC_DIR}/celengine/gltf.h
+        ${CELESTIA_SRC_DIR}/celengine/gltfaccessor.h
+        ${CELESTIA_SRC_DIR}/celengine/gltfanimation.cpp
+        ${CELESTIA_SRC_DIR}/celengine/gltfanimation.h
+        ${CELESTIA_SRC_DIR}/celengine/gltfdraworder.h
+        ${CELESTIA_SRC_DIR}/celengine/gltfmaterial.cpp
+        ${CELESTIA_SRC_DIR}/celengine/gltfmaterial.h
+        ${CELESTIA_SRC_DIR}/celengine/gltfshader.h
+        ${CELESTIA_SRC_DIR}/celengine/gltftexture.cpp
+        ${CELESTIA_SRC_DIR}/celengine/gltftexture.h
         ${CELESTIA_SRC_DIR}/celengine/glshader.cpp
         ${CELESTIA_SRC_DIR}/celengine/glshader.h
         ${CELESTIA_SRC_DIR}/celengine/imageoverlay.cpp
@@ -590,6 +602,7 @@ endif()
 include_directories(
         ${CMAKE_SOURCE_DIR}
         ${CELESTIA_SRC_DIR}
+        ${CELESTIA_DIR}/thirdparty/cgltf
         ${THIRD_PARTY_INCLUDE_DIR}/boost
         ${THIRD_PARTY_INCLUDE_DIR}/cspice
         ${THIRD_PARTY_INCLUDE_DIR}/luajit
@@ -658,9 +671,6 @@ add_library(
         celestia
         SHARED
         ${CELESTIA_SOURCES} )
-
-include("${CELESTIA_SRC_DIR}/celengine/gltf.cmake")
-celestia_add_gltf(celestia)
 
 find_library(
         log-lib
