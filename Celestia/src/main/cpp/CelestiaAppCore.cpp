@@ -37,6 +37,7 @@
 
 #include <android/keycodes.h>
 #include "CelestiaHttp.h"
+#include "CelestiaJniBytes.h"
 #include "CelestiaTextRequest.h"
 #include "CelestiaSystemFonts.h"
 
@@ -107,7 +108,7 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved)
     appVm = vm;
     auto appCore = env->FindClass("space/celestia/celestia/AppCore");
     if (!appCore) return JNI_ERR;
-    systemAccessCallback = env->GetMethodID(appCore, "onSystemAccessRequested", "()I");
+    systemAccessCallback = env->GetMethodID(appCore, "onSystemAccessRequested", "([B)I");
     if (!systemAccessCallback) return JNI_ERR;
     if (!initCelestiaHttp(vm, env) || !initCelestiaTextRequest(vm, env, appCore))
         return JNI_ERR;
@@ -290,10 +291,17 @@ Java_space_celestia_celestia_AppCore_c_1setScriptHandlers(JNIEnv *env, jobject t
     core->setTextRequestHandler([globalRef](const celestia::scripts::TextRequestOptions& options) {
         return startCelestiaTextRequest(globalRef.get(), options);
     });
-    core->setScriptSystemAccessHandler([globalRef](const std::string&){
+    core->setScriptSystemAccessHandler([globalRef](const std::string& scriptPath) {
         auto env = renderThreadEnv;
         if (!env) return CelestiaCore::ScriptSystemAccessPolicy::Ask;
-        return static_cast<CelestiaCore::ScriptSystemAccessPolicy>(env->CallIntMethod(globalRef.get(), systemAccessCallback));
+        try {
+            celestia::jni::LocalFrame frame(env);
+            auto result = env->CallIntMethod(globalRef.get(), systemAccessCallback, celestia::jni::bytes(env, scriptPath));
+            celestia::jni::check(env);
+            return static_cast<CelestiaCore::ScriptSystemAccessPolicy>(result);
+        } catch (const celestia::jni::JniError&) {
+            return CelestiaCore::ScriptSystemAccessPolicy::Deny;
+        }
     });
 } catch (const std::bad_alloc&) {
     if (auto type = env->FindClass("java/lang/OutOfMemoryError"))

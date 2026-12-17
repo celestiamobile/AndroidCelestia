@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.List;
@@ -80,7 +81,7 @@ public class AppCore {
     }
 
     public interface SystemAccessHandler {
-        int requestSystemAccess();
+        int requestSystemAccess(@NonNull String scriptPath);
     }
 
     protected final long pointer;
@@ -192,9 +193,9 @@ public class AppCore {
             fatalErrorHandler.fatalError(message);
     }
 
-    private int onSystemAccessRequested() {
+    private int onSystemAccessRequested(byte[] scriptPath) {
         if (systemAccessHandler != null)
-            return systemAccessHandler.requestSystemAccess();
+            return systemAccessHandler.requestSystemAccess(new String(scriptPath, StandardCharsets.UTF_8));
         return SYSTEM_ACCESS_UNKNOWN;
     }
 

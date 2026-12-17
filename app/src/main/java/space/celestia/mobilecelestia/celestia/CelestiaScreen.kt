@@ -123,7 +123,7 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
     var showInteractionOverlay by remember { mutableStateOf(false) }
     var interactionMode by rememberSaveable(stateSaver = InteractionModeSaver) { mutableStateOf(CelestiaInteraction.InteractionMode.Object) }
     var alert by remember { mutableStateOf<CelestiaAlert?>(null) }
-    var systemAccessDeferred by remember { mutableStateOf<CompletableDeferred<Int>?>(null) }
+    var systemAccessRequest by remember { mutableStateOf<Pair<String, CompletableDeferred<Int>>?>(null) }
 
     fun stopZoom(mode: CelestiaInteraction.ZoomMode? = null) {
         if (mode != null && viewInteraction?.zoomMode != mode) return
@@ -376,11 +376,11 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
 
             DisposableEffect(lifeCycleOwner) {
                 var pendingDeferred: CompletableDeferred<Int>? = null
-                val handler = AppCore.SystemAccessHandler {
+                val handler = AppCore.SystemAccessHandler { scriptPath ->
                     val deferred = CompletableDeferred<Int>()
                     pendingDeferred = deferred
                     lifeCycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-                        systemAccessDeferred = deferred
+                        systemAccessRequest = scriptPath to deferred
                     }
                     val result = runBlocking { deferred.await() }
                     pendingDeferred = null
@@ -408,18 +408,20 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
         }
     }
 
-    systemAccessDeferred?.let { deferred ->
+    systemAccessRequest?.let { (scriptPath, deferred) ->
+        val warning = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", "Alert message for scripts requesting system access")
         SimpleAlertDialog(
             onDismissRequest = {
-                systemAccessDeferred = null
+                systemAccessRequest = null
                 deferred.complete(AppCore.SYSTEM_ACCESS_DENIED)
             },
             onConfirm = {
-                systemAccessDeferred = null
+                systemAccessRequest = null
                 deferred.complete(AppCore.SYSTEM_ACCESS_GRANTED)
             },
             title = CelestiaString("Script System Access", "Alert title for scripts requesting system access"),
-            text = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", "Alert message for scripts requesting system access"),
+            text = if (scriptPath.isEmpty()) warning else "$scriptPath\n\n$warning",
+            textModifier = Modifier.verticalScroll(rememberScrollState()),
             showCancel = true
         )
     }
