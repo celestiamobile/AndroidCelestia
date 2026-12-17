@@ -38,14 +38,6 @@ fun SliderRow(primaryText: String, value: Float, valueRange: ClosedFloatingPoint
                 Text(text = valueText, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodyLarge)
             }
         }
-        if (secondaryText != null) {
-            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.list_item_gap_vertical)))
-            Text(
-                text = secondaryText,
-                color = colorResource(id = com.google.android.material.R.color.material_on_background_emphasis_medium),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
         Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.list_item_gap_vertical)))
         Slider(
             state = sliderState,
@@ -57,5 +49,13 @@ fun SliderRow(primaryText: String, value: Float, valueRange: ClosedFloatingPoint
                 }
             }
         )
+        if (secondaryText != null) {
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.list_item_gap_vertical)))
+            Text(
+                text = secondaryText,
+                color = colorResource(id = com.google.android.material.R.color.material_on_background_emphasis_medium),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
     }
 }

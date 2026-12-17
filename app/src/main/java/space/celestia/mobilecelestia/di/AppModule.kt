@@ -118,7 +118,6 @@ object AppModule {
             enableFullResolution = appSettings[PreferenceManager.PredefinedKey.FullDPI] != "false", // default on
             enableMultisample = coreSettings[sceneMSAAKey] == "1",
             enablePresentationMultisample = appSettings[PreferenceManager.PredefinedKey.PresentationMSAA] == "true",
-            enableSRGBRendering = appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true",
             shadowMapSize = appSettings[PreferenceManager.PredefinedKey.ShadowMapSize]
                 ?.toIntOrNull()
                 ?.takeIf { it in setOf(0, 1024, 2048, 4096, 8192) }

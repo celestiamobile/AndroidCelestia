@@ -314,11 +314,11 @@ Java_space_celestia_celestia_AppCore_c_1setFatalErrorHandler(JNIEnv *env, jobjec
 extern "C"
 JNIEXPORT jboolean JNICALL
 Java_space_celestia_celestia_AppCore_c_1startRenderer(JNIEnv *env, jclass clazz,
-                                                                 jlong ptr, jboolean srgb_rendering, jint shadow_map_size, jint samples, jboolean system_fonts) {
+                                                                 jlong ptr, jint shadow_map_size, jint samples, jboolean system_fonts) {
     auto core = fromHandle<CelestiaCore>(ptr);
     core->setFontProvider(system_fonts == JNI_TRUE ? createAndroidNativeFontProvider() : nullptr);
 
-    if (!core->initRenderer(celestia::engine::TextureResolution::medres, srgb_rendering == JNI_TRUE,
+    if (!core->initRenderer(celestia::engine::TextureResolution::medres, true,
                             samples > 1 ? static_cast<unsigned int>(samples) : 1u))
         return JNI_FALSE;
 
@@ -1388,8 +1388,7 @@ Java_space_celestia_celestia_AppCore_c_1getStarExposure(JNIEnv *env, jclass claz
 
 extern "C" JNIEXPORT void JNICALL
 Java_space_celestia_celestia_AppCore_c_1setExposureMode(JNIEnv *, jclass, jlong pointer, jint value) {
-    fromHandle<CelestiaCore>(pointer)->getRenderer()->setExposureMode(
-        celestia::gl::sRGBRendering ? static_cast<ExposureMode>(value) : ExposureMode::Legacy);
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setExposureMode(static_cast<ExposureMode>(value));
 }
 
 extern "C" JNIEXPORT jint JNICALL

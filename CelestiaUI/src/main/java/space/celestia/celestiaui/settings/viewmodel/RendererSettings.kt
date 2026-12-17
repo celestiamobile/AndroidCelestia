@@ -12,10 +12,7 @@ private fun SettingsViewModel.intSetting(key: SettingsKey): Int =
 private fun isPointSpreadFunctionStarStyle(viewModel: SettingsViewModel): Boolean =
     viewModel.intSetting(SettingsKey.StarStyle) == 3
 
-private fun SettingsViewModel.srgbEnabled() =
-    appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true"
-
-private fun SettingsViewModel.exposureMode() = if (srgbEnabled()) intSetting(SettingsKey.ExposureMode) else 0
+private fun SettingsViewModel.exposureMode() = intSetting(SettingsKey.ExposureMode)
 
 val commonRendererItems: List<SettingsItem> = listOf(
     SettingsCommonItem(
@@ -131,12 +128,6 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
         CelestiaString("Output", "Output rendering settings"),
         listOf(
             SettingsCommonItem.Section(
-                rows = listOf(
-                    SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.SRGBRendering, CelestiaString("sRGB Rendering", "")),
-                ),
-                footer = Footer.Text(CelestiaString("Changes to sRGB rendering take effect after a restart.", "Output rendering settings footnote"))
-            ),
-            SettingsCommonItem.Section(
                 header = SettingsKey.ToneMapping.displayName,
                 rows = listOf(
                     SettingsSelectionSingleItem(key = SettingsKey.ToneMapping, options = listOf(
@@ -144,18 +135,19 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                         Pair(1, CelestiaString("Exponential", "Tone mapping mode")),
                         Pair(2, CelestiaString("ACES (fitted)", "Tone mapping mode")),
                         Pair(3, CelestiaString("Reinhard", "Tone mapping mode")),
-                    ), displayName = SettingsKey.ToneMapping.displayName, defaultSelection = 0).visibleWhen { it.srgbEnabled() },
+                    ), displayName = SettingsKey.ToneMapping.displayName, defaultSelection = 0),
+                    SettingsSliderItem(SettingsKey.Exposure, 0.01, 100.0, isLogarithmic = true).visibleWhen {
+                        it.intSetting(SettingsKey.ToneMapping) > 0
+                    },
                 ),
             ),
             SettingsCommonItem.Section(
+                header = SettingsKey.BloomStrength.displayName,
                 rows = listOf(
-                    SettingsSliderItem(SettingsKey.Exposure, 0.01, 100.0, isLogarithmic = true).visibleWhen { viewModel ->
-                        viewModel.srgbEnabled() && viewModel.intSetting(SettingsKey.ToneMapping) > 0
-                    },
                     SettingsSliderItem(
                         SettingsKey.BloomStrength, 0.0, 1.0, steps = 19,
                         subtitle = CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", "Bloom strength description"),
-                    ).visibleWhen { it.srgbEnabled() },
+                    ),
                 ),
             ),
             SettingsCommonItem.Section(
@@ -163,7 +155,7 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                 rows = listOf(
                     SettingsSelectionSingleItem(
                         key = SettingsKey.ExposureMode,
-                        displayName = SettingsKey.ExposureMode.displayName,
+                        displayName = CelestiaString("Exposure Mode", "Camera exposure setting"),
                         options = listOf(
                             0 to CelestiaString("Legacy", "Exposure mode"),
                             1 to CelestiaString("Manual", "Exposure mode"),
@@ -175,7 +167,7 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                             2 to CelestiaString("Adjust exposure automatically as the scene changes.", "Auto exposure description"),
                         ),
                         defaultSelection = 0,
-                    ).visibleWhen { it.srgbEnabled() },
+                    ),
                     SettingsSliderItem(
                         SettingsKey.CameraExposureEV, -40.0, 40.0, steps = 159,
                         subtitle = CelestiaString("Set exposure for the entire scene. Each increase of 1 EV doubles the exposure.", "Manual exposure description"),

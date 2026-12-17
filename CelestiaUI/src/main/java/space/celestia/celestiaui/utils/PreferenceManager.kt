@@ -73,7 +73,6 @@ class PreferenceManager(context: Context, name: String) {
         PushLatestNews,
         PushFeaturedAddon,
         FCMToken,
-        SRGBRendering,
         ShadowMapSize
         ;
 
