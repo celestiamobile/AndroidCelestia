@@ -149,6 +149,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_gl.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_http.cpp
+        ${CELESTIA_SRC_DIR}/celscript/lua/celx_text.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_hud.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_hud.h
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_video.cpp
@@ -545,6 +546,7 @@ set(CELESTIA_JNI_DIR ${CMAKE_SOURCE_DIR})
 list(APPEND CELESTIA_SOURCES
         ${CELESTIA_JNI_DIR}/CelestiaAppCore.cpp
         ${CELESTIA_JNI_DIR}/CelestiaHttp.cpp
+        ${CELESTIA_JNI_DIR}/CelestiaTextRequest.cpp
         ${CELESTIA_JNI_DIR}/CelestiaSimulation.cpp
         ${CELESTIA_JNI_DIR}/CelestiaSelection.cpp
         ${CELESTIA_JNI_DIR}/CelestiaAstroObject.cpp

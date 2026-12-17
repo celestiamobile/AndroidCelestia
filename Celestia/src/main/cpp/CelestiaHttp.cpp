@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "CelestiaHttp.h"
+#include "CelestiaJniBytes.h"
 
 #include <array>
 #include <limits>
@@ -66,65 +67,7 @@ JNIEnv *currentEnv()
     return env;
 }
 
-struct JniError {};
-
-void check(JNIEnv *env)
-{
-    if (env->ExceptionCheck())
-    {
-        env->ExceptionClear();
-        throw JniError{};
-    }
-}
-
-class LocalFrame
-{
-public:
-    explicit LocalFrame(JNIEnv *e) : env(e)
-    {
-        if (env == nullptr)
-            throw JniError{};
-        if (env->PushLocalFrame(16) < 0)
-        {
-            env->ExceptionClear();
-            throw JniError{};
-        }
-    }
-    ~LocalFrame() { env->PopLocalFrame(nullptr); }
-private:
-    JNIEnv *env;
-};
-
-jsize size(std::size_t n)
-{
-    if (n > std::numeric_limits<jsize>::max())
-        throw JniError{};
-    return static_cast<jsize>(n);
-}
-
-jbyteArray bytes(JNIEnv *env, const std::string &value)
-{
-    auto n = size(value.size());
-    auto array = env->NewByteArray(n);
-    check(env);
-    if (n > 0)
-        env->SetByteArrayRegion(array, 0, n, reinterpret_cast<const jbyte *>(value.data()));
-    check(env);
-    return array;
-}
-
-std::string readBytes(JNIEnv *env, jobject object)
-{
-    check(env);
-    auto array = static_cast<jbyteArray>(object);
-    auto n = env->GetArrayLength(array);
-    std::string value(n, '\0');
-    if (n > 0)
-        env->GetByteArrayRegion(array, 0, n, reinterpret_cast<jbyte *>(value.data()));
-    check(env);
-    env->DeleteLocalRef(array);
-    return value;
-}
+using namespace celestia::jni;
 
 class Request final : public HttpRequest
 {

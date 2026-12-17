@@ -37,6 +37,7 @@
 
 #include <android/keycodes.h>
 #include "CelestiaHttp.h"
+#include "CelestiaTextRequest.h"
 #include "CelestiaSystemFonts.h"
 
 jclass stringClz = nullptr;
@@ -108,7 +109,7 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved)
     if (!appCore) return JNI_ERR;
     systemAccessCallback = env->GetMethodID(appCore, "onSystemAccessRequested", "()I");
     if (!systemAccessCallback) return JNI_ERR;
-    if (!initCelestiaHttp(vm, env))
+    if (!initCelestiaHttp(vm, env) || !initCelestiaTextRequest(vm, env, appCore))
         return JNI_ERR;
 
     stringClz = static_cast<jclass>(env->NewGlobalRef(env->FindClass("java/lang/String")));
@@ -281,11 +282,14 @@ Java_space_celestia_celestia_AppCore_c_1setContextMenuHandler(JNIEnv *env, jobje
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_space_celestia_celestia_AppCore_c_1setSystemAccessHandler(JNIEnv *env, jobject thiz, jlong ptr) try {
+Java_space_celestia_celestia_AppCore_c_1setScriptHandlers(JNIEnv *env, jobject thiz, jlong ptr) try {
     auto core = fromHandle<CelestiaCore>(ptr);
     auto ref = env->NewGlobalRef(thiz);
     if (!ref) return;
     std::shared_ptr<std::remove_pointer_t<jobject>> globalRef(ref, deleteGlobalRef);
+    core->setTextRequestHandler([globalRef](const celestia::scripts::TextRequestOptions& options) {
+        return startCelestiaTextRequest(globalRef.get(), options);
+    });
     core->setScriptSystemAccessHandler([globalRef](const std::string&){
         auto env = renderThreadEnv;
         if (!env) return CelestiaCore::ScriptSystemAccessPolicy::Ask;
@@ -293,7 +297,7 @@ Java_space_celestia_celestia_AppCore_c_1setSystemAccessHandler(JNIEnv *env, jobj
     });
 } catch (const std::bad_alloc&) {
     if (auto type = env->FindClass("java/lang/OutOfMemoryError"))
-        env->ThrowNew(type, "Could not install system access handler");
+        env->ThrowNew(type, "Could not install script handlers");
 }
 
 extern "C"

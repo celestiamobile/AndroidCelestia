@@ -101,7 +101,7 @@ public class AppCore {
         this.contextMenuHandler = null;
         c_setContextMenuHandler(pointer);
         c_setFatalErrorHandler(pointer);
-        c_setSystemAccessHandler(pointer);
+        c_setScriptHandlers(pointer);
     }
 
     public boolean startRenderer(boolean srgbRendering, int shadowMapSize, int samples, boolean systemFonts) {
@@ -160,6 +160,26 @@ public class AppCore {
 
     public void setSystemAccessHandler(@Nullable SystemAccessHandler handler) {
         systemAccessHandler = handler;
+    }
+
+    public interface TextRequestHandler {
+        void show(@NonNull CelxTextRequest request);
+        void dismiss(@NonNull CelxTextRequest request);
+    }
+
+    private volatile TextRequestHandler textRequestHandler;
+
+    public void setTextRequestHandler(@Nullable TextRequestHandler handler) {
+        textRequestHandler = handler;
+    }
+
+    private CelxTextRequest onTextRequested(byte[] path, byte[] title, byte[] message,
+                                            byte[] placeholder, byte[] initial) {
+        TextRequestHandler handler = textRequestHandler;
+        if (handler == null) return null;
+        CelxTextRequest request = new CelxTextRequest(handler, path, title, message, placeholder, initial);
+        handler.show(request);
+        return request;
     }
 
     private void onRequestContextMenu(float x, float y, Selection selection) {
@@ -356,7 +376,7 @@ public class AppCore {
     // C function
     private native void c_setContextMenuHandler(long ptr);
     private native void c_setFatalErrorHandler(long ptr);
-    private native void c_setSystemAccessHandler(long ptr);
+    private native void c_setScriptHandlers(long ptr);
     private static native long c_init();
     private static native boolean c_startRenderer(long ptr, boolean srgbRendering, int shadowMapSize, int samples, boolean systemFonts);
     private static native boolean c_startSimulation(long ptr, String configFileName, String[] extraDirectories, String[] luaHooks, ProgressWatcher watcher);

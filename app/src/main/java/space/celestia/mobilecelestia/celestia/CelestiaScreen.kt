@@ -89,6 +89,7 @@ private val InteractionModeSaver = Saver<CelestiaInteraction.InteractionMode, St
 fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: (Boolean) -> Unit, safeAreaInsets: EdgeInsets, rendererSafeAreaInsets: EdgeInsets, pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<String>, languageOverride: String, frameRateOptionEvents: Flow<Int>, reapplyContentScaleEvents: Flow<Unit>, canAcceptKeyEvents: () -> Boolean, showMenu: () -> Unit, showInfo: () -> Unit, showSearch: () -> Unit, goTo: () -> Unit, onInteractionModeChanged: (CelestiaInteraction.InteractionMode) -> Unit, onInteractionViewReady: (View) -> Unit) {
     val lifeCycleOwner = LocalLifecycleOwner.current
     val viewModel: RendererViewModel = hiltViewModel()
+    ScriptTextDialog(viewModel.appCore)
 
     var viewInteraction: CelestiaInteraction? by remember { mutableStateOf(null) }
     val scope = rememberCoroutineScope()
