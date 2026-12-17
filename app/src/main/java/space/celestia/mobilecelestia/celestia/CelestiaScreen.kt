@@ -50,14 +50,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import space.celestia.celestia.AppCore
 import space.celestia.celestiaui.compose.SimpleAlertDialog
 import space.celestia.celestiaui.settings.ToolbarAction
@@ -374,26 +372,15 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
                 }
             }
 
-            DisposableEffect(lifeCycleOwner) {
-                var pendingDeferred: CompletableDeferred<Int>? = null
-                val handler = AppCore.SystemAccessHandler { scriptPath ->
-                    val deferred = CompletableDeferred<Int>()
-                    pendingDeferred = deferred
-                    lifeCycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-                        systemAccessRequest = scriptPath to deferred
-                    }
-                    val result = runBlocking { deferred.await() }
-                    pendingDeferred = null
-                    result
+            DisposableEffect(lifeCycleOwner, viewModel.appCore) {
+                val handler = ScriptSystemAccessHandler(lifeCycleOwner.lifecycleScope) { scriptPath, deferred ->
+                    systemAccessRequest = scriptPath to deferred
                 }
-                lifeCycleOwner.lifecycleScope.launch(viewModel.executor.asCoroutineDispatcher()) {
-                    viewModel.appCore.setSystemAccessHandler(handler)
-                }
+                viewModel.appCore.setSystemAccessHandler(handler)
                 onDispose {
-                    pendingDeferred?.complete(AppCore.SYSTEM_ACCESS_DENIED)
-                    lifeCycleOwner.lifecycleScope.launch(viewModel.executor.asCoroutineDispatcher()) {
-                        viewModel.appCore.setSystemAccessHandler(null)
-                    }
+                    viewModel.appCore.clearSystemAccessHandler(handler)
+                    handler.dispose()
+                    systemAccessRequest = null
                 }
             }
 

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package space.celestia.mobilecelestia.celestia
 
-import android.os.Handler
-import android.os.Looper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,34 +19,55 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import space.celestia.celestia.AppCore
 import space.celestia.celestia.CelxTextRequest
 import space.celestia.celestiaui.utils.CelestiaString
 
 @Composable
 internal fun ScriptTextDialog(core: AppCore) {
-    var pending by remember(core) { mutableStateOf<CelxTextRequest?>(null) }
-    DisposableEffect(core) {
-        val main = Handler(Looper.getMainLooper())
+    val owner = LocalLifecycleOwner.current
+    var pending by remember(core, owner) { mutableStateOf<CelxTextRequest?>(null) }
+    DisposableEffect(core, owner) {
         var disposed = false
-        core.setTextRequestHandler(object : AppCore.TextRequestHandler {
+        val handler = object : AppCore.TextRequestHandler {
             override fun show(request: CelxTextRequest) {
-                main.post {
-                    if (disposed) request.complete(null) else pending = request
+                owner.lifecycleScope.launch {
+                    if (disposed || pending != null) {
+                        request.complete(null)
+                    } else {
+                        pending = request
+                    }
+                }.invokeOnCompletion { cause ->
+                    if (cause != null) request.complete(null)
                 }
             }
 
             override fun dismiss(request: CelxTextRequest) {
-                main.post {
+                owner.lifecycleScope.launch {
                     if (pending === request) pending = null
                 }
             }
-        })
-        onDispose {
+        }
+        fun dispose() {
+            if (disposed) return
             disposed = true
-            core.setTextRequestHandler(null)
+            core.clearTextRequestHandler(handler)
             pending?.complete(null)
             pending = null
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY) dispose()
+        }
+        core.setTextRequestHandler(handler)
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            dispose()
         }
     }
 

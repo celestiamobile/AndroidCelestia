@@ -23,6 +23,7 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class AppCore {
     public static final int MOUSE_BUTTON_LEFT       = 0x01;
@@ -89,7 +90,7 @@ public class AppCore {
     private Simulation simulation;
     private ContextMenuHandler contextMenuHandler;
     private FatalErrorHandler fatalErrorHandler;
-    private SystemAccessHandler systemAccessHandler;
+    private final AtomicReference<SystemAccessHandler> systemAccessHandler = new AtomicReference<>();
 
     public boolean isInitialized() {
         return initialized;
@@ -159,8 +160,12 @@ public class AppCore {
         fatalErrorHandler = handler;
     }
 
-    public void setSystemAccessHandler(@Nullable SystemAccessHandler handler) {
-        systemAccessHandler = handler;
+    public void setSystemAccessHandler(@NonNull SystemAccessHandler handler) {
+        systemAccessHandler.set(handler);
+    }
+
+    public void clearSystemAccessHandler(@NonNull SystemAccessHandler handler) {
+        systemAccessHandler.compareAndSet(handler, null);
     }
 
     public interface TextRequestHandler {
@@ -168,15 +173,19 @@ public class AppCore {
         void dismiss(@NonNull CelxTextRequest request);
     }
 
-    private volatile TextRequestHandler textRequestHandler;
+    private final AtomicReference<TextRequestHandler> textRequestHandler = new AtomicReference<>();
 
-    public void setTextRequestHandler(@Nullable TextRequestHandler handler) {
-        textRequestHandler = handler;
+    public void setTextRequestHandler(@NonNull TextRequestHandler handler) {
+        textRequestHandler.set(handler);
+    }
+
+    public void clearTextRequestHandler(@NonNull TextRequestHandler handler) {
+        textRequestHandler.compareAndSet(handler, null);
     }
 
     private CelxTextRequest onTextRequested(byte[] path, byte[] title, byte[] message,
                                             byte[] placeholder, byte[] initial) {
-        TextRequestHandler handler = textRequestHandler;
+        TextRequestHandler handler = textRequestHandler.get();
         if (handler == null) return null;
         CelxTextRequest request = new CelxTextRequest(handler, path, title, message, placeholder, initial);
         handler.show(request);
@@ -194,8 +203,9 @@ public class AppCore {
     }
 
     private int onSystemAccessRequested(byte[] scriptPath) {
-        if (systemAccessHandler != null)
-            return systemAccessHandler.requestSystemAccess(new String(scriptPath, StandardCharsets.UTF_8));
+        SystemAccessHandler handler = systemAccessHandler.get();
+        if (handler != null)
+            return handler.requestSystemAccess(new String(scriptPath, StandardCharsets.UTF_8));
         return SYSTEM_ACCESS_UNKNOWN;
     }
 
