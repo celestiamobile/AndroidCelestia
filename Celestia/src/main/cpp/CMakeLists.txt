@@ -319,6 +319,10 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/dsooctree.h
         ${CELESTIA_SRC_DIR}/celengine/dsorenderer.cpp
         ${CELESTIA_SRC_DIR}/celengine/dsorenderer.h
+        ${CELESTIA_SRC_DIR}/celengine/eclipse.cpp
+        ${CELESTIA_SRC_DIR}/celengine/eclipse.h
+        ${CELESTIA_SRC_DIR}/celengine/eclipsetexture.cpp
+        ${CELESTIA_SRC_DIR}/celengine/eclipsetexture.h
         ${CELESTIA_SRC_DIR}/celengine/fisheyeprojectionmode.cpp
         ${CELESTIA_SRC_DIR}/celengine/fisheyeprojectionmode.h
         ${CELESTIA_SRC_DIR}/celengine/frame.cpp
