@@ -272,7 +272,7 @@ private val staticRendererItems: List<SettingsItem> = commonRendererItems + list
     SettingsPreferenceSelectionItem(
         PreferenceManager.PredefinedKey.RenderingScale,
         CelestiaString("Rendering Scale", "Resolution scale for rendering"),
-        options = listOf(0 to CelestiaString("Follow Screen", "Use the display's native rendering scale")) +
+        options = listOf(0 to CelestiaString("Native", "Use the display's native rendering scale")) +
             (1..4).map { it to "$it\u00D7" },
         defaultSelection = 0
     ),
