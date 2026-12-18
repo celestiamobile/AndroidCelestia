@@ -38,7 +38,7 @@ class CelestiaPresentation(
         density = resources.displayMetrics.density
         fontScale = resources.configuration.fontScale
 
-        val view = CelestiaView(this.context, if (rendererSettings.enableFullResolution) 1.0f else (1.0f / density))
+        val view = CelestiaView(this.context, rendererSettings.scaleFactorFor(density))
         setContentView(view)
         setUpGLView(view)
     }
@@ -63,7 +63,6 @@ class CelestiaPresentation(
     }
 
     private fun setUpGLView(view: CelestiaView) {
-        // Cannot use rendererSettings.scaleFactor here because it is before any updateContentScale call
         view.holder?.addCallback(object: SurfaceHolder.Callback {
             override fun surfaceChanged(
                 holder: SurfaceHolder,

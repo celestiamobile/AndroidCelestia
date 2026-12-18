@@ -425,7 +425,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             return joystickHandler.onGenericMotion(event)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (event.source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE) {
             if (isHoveredOn && event.actionMasked == MotionEvent.ACTION_SCROLL) {
-                val y = event.getAxisValue(MotionEvent.AXIS_VSCROLL) * renderer.mainSurfaceScale
+                val y = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
                 val modifier = event.keyModifier()
                 if (isScrolling || currentPressedMouseButton != 0) cancelInteraction(cancelLuaTouches = false)
                 executor.execute {

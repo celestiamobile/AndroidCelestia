@@ -115,7 +115,7 @@ object AppModule {
             fontScale = 0.0f,
             safeAreaInsets = EdgeInsets(),
             frameRateOption = appSettings[PreferenceManager.PredefinedKey.FrameRateOption]?.toIntOrNull() ?: Renderer.FRAME_60FPS,
-            enableFullResolution = appSettings[PreferenceManager.PredefinedKey.FullDPI] != "false", // default on
+            renderingScale = appSettings[PreferenceManager.PredefinedKey.RenderingScale]?.toIntOrNull() ?: 0,
             enableMultisample = coreSettings[sceneMSAAKey] == "1",
             enablePresentationMultisample = appSettings[PreferenceManager.PredefinedKey.PresentationMSAA] == "true",
             shadowMapSize = appSettings[PreferenceManager.PredefinedKey.ShadowMapSize]
@@ -160,7 +160,18 @@ object AppModule {
     @Provides
     @AppSettings
     fun provideAppSettings(@ApplicationContext context: Context): PreferenceManager {
-        return PreferenceManager(context, "celestia")
+        val settings = PreferenceManager(context, "celestia")
+        val scaleKey = PreferenceManager.PredefinedKey.RenderingScale
+        val legacyKey = PreferenceManager.PredefinedKey.FullDPI
+        settings[legacyKey]?.let { fullDPI ->
+            settings.startEditing()
+            if (settings[scaleKey] == null) {
+                settings[scaleKey] = if (fullDPI == "false") "1" else "0"
+            }
+            settings[legacyKey] = null
+            settings.stopEditing()
+        }
+        return settings
     }
 
     @Singleton

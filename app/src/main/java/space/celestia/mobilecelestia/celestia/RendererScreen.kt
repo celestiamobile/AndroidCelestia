@@ -46,8 +46,9 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
     val density = LocalDensity.current.density
     val fontScale = LocalConfiguration.current.fontScale
     val layoutDirection = LocalLayoutDirection.current
-    val scaleFactor = if (viewModel.rendererSettings.enableFullResolution) 1.0f else (1.0f / density)
-    var surfaceSize by remember { mutableStateOf(IntSize.Zero) }
+    val scaleFactor = viewModel.rendererSettings.scaleFactorFor(density)
+    var viewSize by remember { mutableStateOf(IntSize.Zero) }
+    val surfaceSize = IntSize((viewSize.width * scaleFactor).toInt(), (viewSize.height * scaleFactor).toInt())
     var haveSurface by remember { mutableStateOf(false) }
     var loadSuccess by remember { mutableStateOf(false) }
 
@@ -249,12 +250,7 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .onSizeChanged { size ->
-                surfaceSize = IntSize(
-                    (size.width.toFloat() * scaleFactor).toInt(),
-                    (size.height.toFloat() * scaleFactor).toInt()
-                )
-            }
+            .onSizeChanged { viewSize = it }
     ) {
         if (surfaceSize.width > 0 && surfaceSize.height > 0) {
             AndroidExternalSurface(

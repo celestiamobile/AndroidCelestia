@@ -269,7 +269,13 @@ private val staticTimeAndRegionItems: List<SettingsItem> = listOf(
 private val staticRendererItems: List<SettingsItem> = commonRendererItems + listOf(
     SettingsRefreshRateItem(),
 ) + rendererQualityItem(listOf(
-    SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.FullDPI, CelestiaString("HiDPI", "HiDPI support in display"), true),
+    SettingsPreferenceSelectionItem(
+        PreferenceManager.PredefinedKey.RenderingScale,
+        CelestiaString("Rendering Scale", "Resolution scale for rendering"),
+        options = listOf(0 to CelestiaString("Follow Screen", "Use the display's native rendering scale")) +
+            (1..4).map { it to "$it\u00D7" },
+        defaultSelection = 0
+    ),
     SettingsPreferenceSwitchItem(PreferenceManager.PredefinedKey.PresentationMSAA, CelestiaString("Overlay anti-aliasing", "Anti-aliasing for labels, markers, and other overlays")),
 )) + listOf(
     outputRenderingItem(listOf(

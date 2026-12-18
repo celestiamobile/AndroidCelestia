@@ -28,6 +28,7 @@ class PreferenceManager(context: Context, name: String) {
         DataDirPath,
         ConfigFilePath,
         FullDPI,
+        RenderingScale,
         MSAA,
         PresentationMSAA,
         FrameRateOption,
