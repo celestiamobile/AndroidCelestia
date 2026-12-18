@@ -31,7 +31,6 @@ import space.celestia.celestia.AppCore
 import space.celestia.celestia.Renderer
 import space.celestia.celestiaui.control.viewmodel.JoystickHandler
 import space.celestia.celestiaui.utils.PreferenceManager
-import space.celestia.mobilecelestia.celestia.viewmodel.RendererSettings
 import space.celestia.mobilecelestia.common.EdgeInsets
 import java.lang.ref.WeakReference
 import java.util.concurrent.Executor
@@ -42,7 +41,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
 
-class CelestiaInteraction(context: Context, private val appCore: AppCore, private val renderer: Renderer, private val executor: Executor, interactionMode: InteractionMode, appSettings: PreferenceManager, private val rendererSettings: RendererSettings, private val canAcceptKeyEvents: () -> Boolean, private val showMenu: () -> Unit): View.OnTouchListener, View.OnKeyListener, View.OnGenericMotionListener, ScaleGestureDetector.OnScaleGestureListener, GestureDetector.OnGestureListener, View.OnHoverListener {
+class CelestiaInteraction(context: Context, private val appCore: AppCore, private val renderer: Renderer, private val executor: Executor, interactionMode: InteractionMode, appSettings: PreferenceManager, private val canAcceptKeyEvents: () -> Boolean, private val showMenu: () -> Unit): View.OnTouchListener, View.OnKeyListener, View.OnGenericMotionListener, ScaleGestureDetector.OnScaleGestureListener, GestureDetector.OnGestureListener, View.OnHoverListener {
     enum class InteractionMode {
         Object, Camera;
 
@@ -97,16 +96,24 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
 
     // Scale ratios for dual-surface rendering
     private val scaleX: Float
-        get() = rendererSettings.scaleFactor * renderer.renderingScaleX
+        get() = renderer.inputScaleX
     private val scaleY: Float
-        get() = rendererSettings.scaleFactor * renderer.renderingScaleY
+        get() = renderer.inputScaleY
 
     private val isContextMenuEnabled = appSettings[PreferenceManager.PredefinedKey.ContextMenu] != "false"
     private val isTwoFingerPanAndRotationEnabled = appSettings[PreferenceManager.PredefinedKey.TwoFingerPanAndRotation] != "false"
 
     private var internalInteractionMode = interactionMode
 
-    private var lastPoint: PointF? = null
+    private class InputPoint(val view: PointF, val render: PointF)
+
+    private fun inputPoint(event: MotionEvent, captured: Boolean = false): InputPoint {
+        if (captured) return capturedPoint ?: InputPoint(PointF(), PointF())
+        val view = PointF(event.x, event.y)
+        return InputPoint(view, view.scaleByRatio(scaleX, scaleY))
+    }
+
+    private var lastPoint: InputPoint? = null
     private val isScrolling: Boolean
         get() = lastPoint != null
     private var canScroll = true
@@ -141,7 +148,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
     private var isLuaTouchActive = false
     private var ignoreCurrentLuaTouchStream = false
     private val luaTouchPointerCoords = HashMap<Int, PointF>()
-    private var capturedPoint: PointF? = null
+    private var capturedPoint: InputPoint? = null
     private var lastMousePoint: PointF? = null
     private var isHoveredOn = false
 
@@ -183,7 +190,7 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
         stopScrolling()
         val button = if (cancelMouse) currentPressedMouseButton else 0
         val modifiers = if (cancelMouse) currentPressedMouseModifiers else 0
-        val point = capturedPoint ?: lastMousePoint?.scaleByRatio(scaleX, scaleY) ?: PointF()
+        val point = capturedPoint?.render ?: lastMousePoint?.scaleByRatio(scaleX, scaleY) ?: PointF()
         val now = SystemClock.uptimeMillis()
         val cancellation = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         try {
@@ -361,12 +368,12 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             val beginPhase = inertiaBeginPhase()
             currentPressedMouseButton = newButton
             currentPressedMouseModifiers = modifier
-            val point = (if (captured) capturedPoint else PointF(event.x, event.y).scaleByRatio(scaleX, scaleY)) ?: PointF(0f, 0f)
+            val point = inputPoint(event, captured)
             executor.execute {
                 if (current != 0) {
-                    appCore.mouseButtonCancel(current, point, previousModifiers)
+                    appCore.mouseButtonCancel(current, point.render, previousModifiers)
                 }
-                appCore.mouseButtonDown(newButton, point, modifier)
+                appCore.mouseButtonDown(newButton, point.render, modifier)
                 appCore.interactionUpdate(beginPhase, timestamp)
             }
             lastMousePoint = PointF(event.x, event.y)
@@ -387,12 +394,12 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             currentPressedMouseModifiers = 0
             val releaseTime = event.eventTime
             val cancelled = event.actionMasked == MotionEvent.ACTION_CANCEL
-            val point = (if (captured) capturedPoint else PointF(event.x, event.y).scaleByRatio(scaleX, scaleY)) ?: PointF(0f, 0f)
+            val point = inputPoint(event, captured)
             executor.execute {
                 if (cancelled) {
-                    appCore.mouseButtonCancel(current, point, modifier)
+                    appCore.mouseButtonCancel(current, point.render, modifier)
                 } else {
-                    appCore.mouseButtonUp(current, point, modifier)
+                    appCore.mouseButtonUp(current, point.render, modifier, point.view)
                     endInteraction(releaseTime)
                 }
             }
@@ -418,11 +425,11 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             return joystickHandler.onGenericMotion(event)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (event.source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE) {
             if (isHoveredOn && event.actionMasked == MotionEvent.ACTION_SCROLL) {
-                val y = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+                val y = event.getAxisValue(MotionEvent.AXIS_VSCROLL) * renderer.mainSurfaceScale
                 val modifier = event.keyModifier()
                 if (isScrolling || currentPressedMouseButton != 0) cancelInteraction(cancelLuaTouches = false)
                 executor.execute {
-                    appCore.mouseWheel(-y * rendererSettings.scaleFactor, modifier)
+                    appCore.mouseWheel(-y, modifier)
                 }
                 return true
             }/* else if (event.actionMasked == MotionEvent.ACTION_BUTTON_PRESS) {
@@ -836,15 +843,18 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
         }
 
         val button = internalInteractionMode.button
-        val offset = PointF(-distanceX, -distanceY).scaleByRatio(scaleX, scaleY)
-        val originalPoint = PointF(event1.x, event1.y).scaleByRatio(scaleX, scaleY)
-        val newPoint = PointF(event2.x, event2.y).scaleByRatio(scaleX, scaleY)
-        val beginTimestamp = event1.eventTime / 1000.0
+        val sx = scaleX
+        val sy = scaleY
+        val offset = PointF(-distanceX * sx, -distanceY * sy)
         val timestamp = event2.eventTime / 1000.0
-        val beginPhase = inertiaBeginPhase()
 
-        if (!isScrolling) {
+        val point = lastPoint
+        if (point == null) {
+            val originalPoint = PointF(event1.x * sx, event1.y * sy)
+            val beginTimestamp = event1.eventTime / 1000.0
+            val beginPhase = inertiaBeginPhase()
             scrollingMouseButton = button
+            lastPoint = InputPoint(PointF(event2.x, event2.y), PointF(event2.x * sx, event2.y * sy))
             executor.execute {
                 appCore.mouseButtonDown(button, originalPoint, 0)
                 appCore.interactionUpdate(beginPhase, beginTimestamp)
@@ -852,12 +862,13 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
                 appCore.mouseMove(button, offset, AppCore.TOUCH)
             }
         } else {
+            point.view.set(event2.x, event2.y)
+            point.render.set(event2.x * sx, event2.y * sy)
             executor.execute {
                 appCore.interactionUpdate(AppCore.INTERACTION_UPDATE, timestamp)
                 appCore.mouseMove(button, offset, AppCore.TOUCH)
             }
         }
-        lastPoint = newPoint
         return true
     }
 
@@ -868,11 +879,11 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
             return
 
         // Bring up the context menu
-        val point = PointF(e.x, e.y).scaleBy(rendererSettings.scaleFactor)
+        val point = inputPoint(e)
         val button = AppCore.MOUSE_BUTTON_RIGHT
         executor.execute {
-            appCore.mouseButtonDown(button, point, 0)
-            appCore.mouseButtonUp(button, point, 0)
+            appCore.mouseButtonDown(button, point.render, 0)
+            appCore.mouseButtonUp(button, point.render, 0, point.view)
         }
     }
 
@@ -962,9 +973,9 @@ class CelestiaInteraction(context: Context, private val appCore: AppCore, privat
 
         executor.execute {
             if (releaseTime == null) {
-                appCore.mouseButtonCancel(button, lp, 0)
+                appCore.mouseButtonCancel(button, lp.render, 0)
             } else {
-                appCore.mouseButtonUp(button, lp, 0)
+                appCore.mouseButtonUp(button, lp.render, 0, lp.view)
                 endInteraction(releaseTime)
             }
         }

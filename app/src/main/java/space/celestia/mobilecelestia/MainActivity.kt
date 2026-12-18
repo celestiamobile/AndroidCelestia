@@ -1385,7 +1385,7 @@ class MainActivity : AppCompatActivity(),
             withContext(Dispatchers.Main) {
                 pendingTarget = selection
                 pendingReferenceMarkStates = referenceMarkStates
-                contextMenuView?.showContextMenu(x / rendererSettings.scaleFactor, y / rendererSettings.scaleFactor)
+                contextMenuView?.showContextMenu(x, y)
             }
         }
     }

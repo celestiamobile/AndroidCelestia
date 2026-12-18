@@ -89,6 +89,7 @@ public class AppCore {
     private boolean initialized;
     private Simulation simulation;
     private ContextMenuHandler contextMenuHandler;
+    private PointF contextMenuAnchor;
     private FatalErrorHandler fatalErrorHandler;
     private final AtomicReference<SystemAccessHandler> systemAccessHandler = new AtomicReference<>();
 
@@ -193,7 +194,11 @@ public class AppCore {
     }
 
     private void onRequestContextMenu(float x, float y, Selection selection) {
-        if (contextMenuHandler != null)
+        if (contextMenuHandler == null) return;
+        PointF anchor = contextMenuAnchor;
+        if (anchor != null)
+            contextMenuHandler.requestContextMenu(anchor.x, anchor.y, selection);
+        else
             contextMenuHandler.requestContextMenu(x, y, selection);
     }
 
@@ -238,7 +243,18 @@ public class AppCore {
     }
 
     public void mouseButtonUp(int buttons, @NonNull PointF point, int modifiers) {
-        c_mouseButtonUp(pointer, buttons, point.x, point.y, modifiers);
+        mouseButtonUp(buttons, point, modifiers, point);
+    }
+
+    public void mouseButtonUp(int buttons, @NonNull PointF point, int modifiers, @NonNull PointF viewPoint) {
+        // The core requests a context menu synchronously during mouseButtonUp.
+        PointF previous = contextMenuAnchor;
+        contextMenuAnchor = viewPoint;
+        try {
+            c_mouseButtonUp(pointer, buttons, point.x, point.y, modifiers);
+        } finally {
+            contextMenuAnchor = previous;
+        }
     }
 
     public void mouseButtonCancel(int buttons, @NonNull PointF point, int modifiers) {

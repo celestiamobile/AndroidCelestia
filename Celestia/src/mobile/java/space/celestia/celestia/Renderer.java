@@ -40,6 +40,7 @@ public class Renderer implements AutoCloseable {
     private final long pointer;
     private boolean started = false;
     private boolean closed = false;
+    private float mainSurfaceScale = 1.0f;
 
     private EngineStartedListener engineStartedListener = null;
 
@@ -134,12 +135,23 @@ public class Renderer implements AutoCloseable {
         c_setPresentationSurfaceSize(pointer, width, height);
     }
 
-    public float getRenderingScaleX() {
-        return c_getRenderingScaleX(pointer);
+    public void setMainSurfaceScale(float scale) {
+        mainSurfaceScale = scale;
     }
 
-    public float getRenderingScaleY() {
-        return c_getRenderingScaleY(pointer);
+    public float getMainSurfaceScale() {
+        return mainSurfaceScale;
+    }
+
+    // Input starts in view pixels; the native ratios map the main surface to the presentation.
+    public float getInputScaleX() {
+        float ratio = c_getRenderingScaleX(pointer);
+        return ratio > 0 ? mainSurfaceScale * ratio : mainSurfaceScale;
+    }
+
+    public float getInputScaleY() {
+        float ratio = c_getRenderingScaleY(pointer);
+        return ratio > 0 ? mainSurfaceScale * ratio : mainSurfaceScale;
     }
 
     public boolean hasPresentationSurface() {

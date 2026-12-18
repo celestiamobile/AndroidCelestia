@@ -191,7 +191,6 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
                     executor = viewModel.executor,
                     interactionMode = interactionMode,
                     appSettings = viewModel.appSettings,
-                    rendererSettings = viewModel.rendererSettings,
                     canAcceptKeyEvents = canAcceptKeyEvents,
                     showMenu = showMenu
                 )

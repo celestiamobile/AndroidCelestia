@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,10 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
     val currentSafeAreaInsets by rememberUpdatedState(safeAreaInsets)
     val currentDensity by rememberUpdatedState(density)
     val currentFontScale by rememberUpdatedState(fontScale)
+
+    SideEffect {
+        viewModel.renderer.mainSurfaceScale = scaleFactor
+    }
 
     fun renderChanges(): RenderChanges {
         return if (viewModel.renderer.hasPresentationSurface()) RenderChanges() else RenderChanges(scaling = currentDensity != viewModel.rendererSettings.density || currentFontScale != viewModel.rendererSettings.fontScale, safeArea = currentSafeAreaInsets != viewModel.rendererSettings.safeAreaInsets)
