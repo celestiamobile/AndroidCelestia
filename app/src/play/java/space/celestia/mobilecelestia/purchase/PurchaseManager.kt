@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Resources
 import android.os.Build
+import android.util.Log
 import androidx.compose.runtime.Composable
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.AcknowledgePurchaseResponseListener
@@ -16,6 +17,7 @@ import com.android.billingclient.api.BillingFlowParams.ProductDetailsParams
 import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams
 import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.GetBillingConfigParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.Purchase.PurchaseState
@@ -25,6 +27,7 @@ import com.android.billingclient.api.queryProductDetails
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import space.celestia.celestiaui.purchase.PurchaseManager
 import space.celestia.celestiaui.purchase.PurchaseType
 import space.celestia.celestiaui.utils.CelestiaString
@@ -68,6 +71,21 @@ class PurchaseManagerImpl(context: Context, val purchaseAPI: PurchaseAPIService)
 
     override fun purchaseType(): PurchaseType? {
         return if (cachedPurchaseToken != null) cachedPurchaseType else null
+    }
+
+    override suspend fun countryCode(): String? {
+        val client = billingClient ?: return null
+        return suspendCancellableCoroutine { continuation ->
+            client.getBillingConfigAsync(GetBillingConfigParams.newBuilder().build()) { result, config ->
+                val countryCode = if (result.responseCode == BillingResponseCode.OK && config != null) {
+                    config.countryCode
+                } else {
+                    Log.w("PurchaseManager", "Unable to query billing country: ${result.responseCode}")
+                    null
+                }
+                if (continuation.isActive) continuation.resume(countryCode)
+            }
+        }
     }
 
     var subscriptionStatus: SubscriptionStatus = SubscriptionStatus.Error.NotConnected

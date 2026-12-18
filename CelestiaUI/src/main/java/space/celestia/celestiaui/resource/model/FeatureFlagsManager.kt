@@ -24,7 +24,7 @@ class FeatureFlagsManager(
     private val resourceAPI: ResourceAPIService,
     private val preferenceManager: PreferenceManager,
     private val platform: String,
-    private val distribution: String?,
+    private val distribution: suspend () -> String?,
     private val version: String,
     private val overrideFile: File
 ) {
@@ -39,7 +39,7 @@ class FeatureFlagsManager(
         preferenceManager[overrideStorageKey] = overrides
 
         try {
-            val result = resourceAPI.features(platform = platform, distribution = distribution, lang = lang, version = version)
+            val result = resourceAPI.features(platform = platform, distribution = distribution(), lang = lang, version = version)
 
             val deviceIdKey = PreferenceManager.PredefinedKey.DeviceID
             val deviceId = preferenceManager[deviceIdKey] ?: run {

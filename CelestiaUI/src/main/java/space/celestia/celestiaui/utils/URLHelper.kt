@@ -8,6 +8,19 @@ import space.celestia.celestiaui.purchase.PurchaseManager
 
 class URLHelper {
     companion object {
+        suspend fun withDistribution(uri: Uri, platform: Platform): Uri {
+            if (uri.scheme != "https" || uri.host != "celestia.mobi" || uri.getQueryParameter("platform") == null)
+                return uri
+            val distribution = platform.distribution() ?: return uri
+            val builder = uri.buildUpon().clearQuery()
+            for (name in uri.queryParameterNames) {
+                if (name == "distribution") continue
+                for (value in uri.getQueryParameters(name))
+                    builder.appendQueryParameter(name, value)
+            }
+            return builder.appendQueryParameter("distribution", distribution).build()
+        }
+
         fun buildInAppGuideURI(id: String, language: String, platform: Platform, shareable: Boolean? = null, purchaseManager: PurchaseManager): Uri {
             val baseURL = "https://celestia.mobi/resources/guide"
             var builder = baseURL.toUri()

@@ -11,6 +11,7 @@ interface PurchaseManager {
     fun canUseInAppPurchase(): Boolean
     fun purchaseToken(): String?
     fun purchaseType(): PurchaseType?
+    suspend fun countryCode(): String? = null
     @Composable
     fun ManagerScreen(preferredPlayOfferId: String?)
 }

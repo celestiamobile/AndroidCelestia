@@ -47,6 +47,7 @@ import space.celestia.celestiafoundation.resource.model.ResourceItem
 import space.celestia.celestiaui.compose.EmptyHint
 import space.celestia.celestiaui.resource.viewmodel.WebPageViewModel
 import space.celestia.celestiaui.utils.CelestiaString
+import space.celestia.celestiaui.utils.URLHelper
 import java.io.File
 
 sealed class WebError: Parcelable {
@@ -321,7 +322,10 @@ private fun ComposeWebView(
                     if (saved != null) {
                         Log.w("WebPage", "Failed to restore add-on browsing history; reloading the page.")
                     }
-                    loadUrl(uri.toString())
+                    coroutineScope.launch {
+                        val requestUri = URLHelper.withDistribution(uri, viewModel.platform)
+                        if (webViewRef.value === webView) loadUrl(requestUri.toString())
+                    }
                 }
             }
         },

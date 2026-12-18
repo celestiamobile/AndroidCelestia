@@ -851,7 +851,7 @@ class MainActivity : AppCompatActivity(),
         // Check news
         lifecycleScope.launch {
             try {
-                val result = resourceAPI.latest(platform.name, platform.flavor, "news", lang)
+                val result = resourceAPI.latest(platform.name, platform.distribution(), "news", lang)
                 if (appSettings[PreferenceManager.PredefinedKey.LastNewsID] != result.id) {
                     latestNewsID = result.id
                     showBottomSheetTool(ToolPage.Article(result.id))

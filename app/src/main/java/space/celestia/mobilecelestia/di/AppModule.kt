@@ -35,6 +35,7 @@ import space.celestia.celestiaui.utils.AppStatusReporter
 import space.celestia.celestiaui.utils.PreferenceManager
 import space.celestia.mobilecelestia.BuildConfig
 import space.celestia.celestiaui.pushnotification.UserAPIService
+import space.celestia.celestiaui.purchase.PurchaseManager
 import space.celestia.mobilecelestia.settings.SettingsEntryProviderImpl
 import java.io.File
 import java.util.concurrent.Executor
@@ -80,7 +81,7 @@ object AppModule {
     @Singleton
     @Provides
     fun provideFeatureFlagsManager(@ApplicationContext context: Context, resourceAPI: ResourceAPIService, @AppSettingsNoBackup appSettings: PreferenceManager, platform: Platform): FeatureFlagsManager {
-        return FeatureFlagsManager(resourceAPI = resourceAPI, preferenceManager = appSettings, platform = platform.name, distribution = platform.flavor, version = context.versionName, overrideFile = File(context.filesDir, "feature-flags.json"))
+        return FeatureFlagsManager(resourceAPI = resourceAPI, preferenceManager = appSettings, platform = platform.name, distribution = { platform.distribution() }, version = context.versionName, overrideFile = File(context.filesDir, "feature-flags.json"))
     }
 
     @Singleton
@@ -225,8 +226,8 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun providePlatform(): Platform {
-        return Platform(name = "android", flavor = BuildConfig.FLAVOR)
+    fun providePlatform(purchaseManager: PurchaseManager): Platform {
+        return Platform(name = "android", flavor = BuildConfig.FLAVOR, countryCode = purchaseManager::countryCode)
     }
 
     @Singleton
