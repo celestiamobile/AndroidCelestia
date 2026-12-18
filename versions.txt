@@ -1,4 +1,4 @@
-Celestia=935dc3b
+Celestia=b7625c6
 CelestiaContent=8513433
 CelestiaLocalization=be9b368
 apple-android-dependencies=b941358
