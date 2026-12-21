@@ -409,6 +409,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/referencemark.h
         ${CELESTIA_SRC_DIR}/celengine/rendcontext.cpp
         ${CELESTIA_SRC_DIR}/celengine/rendcontext.h
+        ${CELESTIA_SRC_DIR}/celengine/radiometry.cpp
         ${CELESTIA_SRC_DIR}/celengine/radiometry.h
         ${CELESTIA_SRC_DIR}/celengine/render.cpp
         ${CELESTIA_SRC_DIR}/celengine/render.h
@@ -452,6 +453,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.cpp
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.h
         ${CELESTIA_SRC_DIR}/celengine/surface.h
+        ${CELESTIA_SRC_DIR}/celengine/surfacepsf.cpp
+        ${CELESTIA_SRC_DIR}/celengine/surfacepsf.h
         ${CELESTIA_SRC_DIR}/celengine/terrain.cpp
         ${CELESTIA_SRC_DIR}/celengine/terrain.h
         ${CELESTIA_SRC_DIR}/celengine/terrainlod.cpp
