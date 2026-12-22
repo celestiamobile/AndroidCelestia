@@ -457,6 +457,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.cpp
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.h
         ${CELESTIA_SRC_DIR}/celengine/surface.h
+        ${CELESTIA_SRC_DIR}/celengine/surfaceregions.cpp
+        ${CELESTIA_SRC_DIR}/celengine/surfaceregions.h
         ${CELESTIA_SRC_DIR}/celengine/surfacepsf.cpp
         ${CELESTIA_SRC_DIR}/celengine/surfacepsf.h
         ${CELESTIA_SRC_DIR}/celengine/terrain.cpp

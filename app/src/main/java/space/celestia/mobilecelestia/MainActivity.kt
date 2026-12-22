@@ -2249,8 +2249,8 @@ class MainActivity : AppCompatActivity(),
         private const val GROUP_REFERENCE_VECTOR_TOP = 11
         private const val GROUP_REFERENCE_VECTOR = 12
 
-        private const val CURRENT_DATA_VERSION = "220"
-        // 220: 27.1.0 Localization and data update (292c7df29ce58e7420b0a5374001aa151f94330e)
+        private const val CURRENT_DATA_VERSION = "221"
+        // 221: 27.1.0 Localization and data update (d473380970dd4d4eb8ced4ac659570bb1672fe11)
         // 203: 26.12.0 Localization and data update (29b6d4bd6ac4792deffeada5444625a0a9de11df)
         // 194: 26.11.0 Localization and data update (457e4eebf1b37ca428d5719178c49408fb3282bf)
         // 183: 26.10.0 Data update (60316cf1c7df289b44b3c99711913bdbf1daea2e)
