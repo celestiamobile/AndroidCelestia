@@ -30,7 +30,7 @@ class FeatureFlagsManager(
 ) {
     companion object {
         // Add new flag keys here
-        private val flagKeys = listOf("dummy", "systemFonts", "interactionInertia")
+        private val flagKeys = listOf("dummy", "systemFonts", "interactionInertia", "meshLod")
         private val overrideStorageKey = PreferenceManager.CustomKey("FeatureFlagOverrides")
     }
 
