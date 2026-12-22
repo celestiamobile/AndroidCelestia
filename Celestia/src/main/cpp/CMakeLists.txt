@@ -65,8 +65,10 @@ list(APPEND CELESTIA_SOURCES
         )
 
 list(APPEND CELESTIA_SOURCES
-        ${CELESTIA_SRC_DIR}/celttf/truetypefont.cpp
-        ${CELESTIA_SRC_DIR}/celttf/truetypefont.h
+        ${CELESTIA_SRC_DIR}/celttf/fontcache.cpp
+        ${CELESTIA_SRC_DIR}/celttf/fontcache.h
+        ${CELESTIA_SRC_DIR}/celttf/texturefont.cpp
+        ${CELESTIA_SRC_DIR}/celttf/texturefont.h
         )
 
 list(APPEND CELESTIA_SOURCES
