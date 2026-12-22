@@ -80,6 +80,7 @@ class FeatureFlagsManager(
             dummy = evaluated["dummy"] ?: false,
             systemFonts = evaluated["systemFonts"] ?: false,
             interactionInertia = evaluated["interactionInertia"] ?: false,
+            meshLod = evaluated["meshLod"] ?: false,
         )
     }
 

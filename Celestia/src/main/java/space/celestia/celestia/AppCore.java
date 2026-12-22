@@ -121,7 +121,11 @@ public class AppCore {
     }
 
     public boolean startSimulation(@Nullable String configFileName, @Nullable String[] extraDirectories, @Nullable String[] luaHooks, @Nullable ProgressWatcher watcher) {
-        initialized = c_startSimulation(pointer, configFileName, extraDirectories, luaHooks, watcher);
+        return startSimulation(configFileName, extraDirectories, luaHooks, false, watcher);
+    }
+
+    public boolean startSimulation(@Nullable String configFileName, @Nullable String[] extraDirectories, @Nullable String[] luaHooks, boolean meshLod, @Nullable ProgressWatcher watcher) {
+        initialized = c_startSimulation(pointer, configFileName, extraDirectories, luaHooks, meshLod, watcher);
         return initialized;
     }
 
@@ -406,7 +410,7 @@ public class AppCore {
     private native void c_setScriptHandlers(long ptr);
     private static native long c_init();
     private static native boolean c_startRenderer(long ptr, int shadowMapSize, int samples, boolean systemFonts);
-    private static native boolean c_startSimulation(long ptr, String configFileName, String[] extraDirectories, String[] luaHooks, ProgressWatcher watcher);
+    private static native boolean c_startSimulation(long ptr, String configFileName, String[] extraDirectories, String[] luaHooks, boolean meshLod, ProgressWatcher watcher);
     private static native void c_start(long ptr);
     private static native void c_start(long ptr, double secondsSinceEpoch);
     private static native void c_draw(long ptr);

@@ -362,6 +362,7 @@ Java_space_celestia_celestia_AppCore_c_1startSimulation(JNIEnv *env, jclass claz
                                                                    jstring config_file_name,
                                                                    jobjectArray extra_directories,
                                                                    jobjectArray lua_hooks,
+                                                                   jboolean mesh_lod,
                                                                    jobject wc) {
     auto core = fromHandle<CelestiaCore>(ptr);
 
@@ -407,7 +408,7 @@ Java_space_celestia_celestia_AppCore_c_1startSimulation(JNIEnv *env, jclass claz
     }
 
     core->setHttpRequestHandler(startCelestiaHttp);
-    if (!core->initSimulation(configFile, extras, hooks, &watcher))
+    if (!core->initSimulation(configFile, extras, hooks, &watcher, mesh_lod == JNI_TRUE))
         return JNI_FALSE;
 
     return JNI_TRUE;

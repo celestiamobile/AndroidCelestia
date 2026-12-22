@@ -186,6 +186,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celmodel/material.h
         ${CELESTIA_SRC_DIR}/celmodel/mesh.cpp
         ${CELESTIA_SRC_DIR}/celmodel/mesh.h
+        ${CELESTIA_SRC_DIR}/celmodel/meshlod.cpp
+        ${CELESTIA_SRC_DIR}/celmodel/meshlod.h
         ${CELESTIA_SRC_DIR}/celmodel/model.cpp
         ${CELESTIA_SRC_DIR}/celmodel/modelfile.cpp
         ${CELESTIA_SRC_DIR}/celmodel/modelfile.h
