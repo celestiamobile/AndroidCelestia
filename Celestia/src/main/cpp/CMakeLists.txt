@@ -363,7 +363,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/gltfdraworder.h
         ${CELESTIA_SRC_DIR}/celengine/gltfmaterial.cpp
         ${CELESTIA_SRC_DIR}/celengine/gltfmaterial.h
-        ${CELESTIA_SRC_DIR}/celengine/gltfshader.h
         ${CELESTIA_SRC_DIR}/celengine/gltftexture.cpp
         ${CELESTIA_SRC_DIR}/celengine/gltftexture.h
         ${CELESTIA_SRC_DIR}/celengine/glshader.cpp
@@ -467,7 +466,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/terrainlod.h
         ${CELESTIA_SRC_DIR}/celengine/terrainrenderer.cpp
         ${CELESTIA_SRC_DIR}/celengine/terrainrenderer.h
-        ${CELESTIA_SRC_DIR}/celengine/terrainshader.h
         ${CELESTIA_SRC_DIR}/celengine/terraintiles.cpp
         ${CELESTIA_SRC_DIR}/celengine/terraintiles.h
         ${CELESTIA_SRC_DIR}/celengine/texmanager.cpp
