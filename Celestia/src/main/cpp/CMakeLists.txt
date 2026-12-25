@@ -266,6 +266,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/nebularenderer.h
         ${CELESTIA_SRC_DIR}/celrender/openclusterrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/openclusterrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/pipeline.h
         ${CELESTIA_SRC_DIR}/celrender/pipelinestate.h
         ${CELESTIA_SRC_DIR}/celrender/rasterstate.h
         ${CELESTIA_SRC_DIR}/celrender/readback.h
