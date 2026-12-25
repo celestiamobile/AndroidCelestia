@@ -248,6 +248,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/capabilities.h
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/device.h
         ${CELESTIA_SRC_DIR}/celrender/eclipticlinerenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/eclipticlinerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/galaxyrenderer.cpp
@@ -292,6 +293,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.h
         ${CELESTIA_SRC_DIR}/celrender/gl/capabilities.inc
+        ${CELESTIA_SRC_DIR}/celrender/gl/device.h
         ${CELESTIA_SRC_DIR}/celrender/gl/pipelinestate.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/profile.h
         ${CELESTIA_SRC_DIR}/celrender/gl/rasterstate.inc
