@@ -244,6 +244,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/atmosphererenderer.h
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/buffer.h
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/eclipticlinerenderer.cpp
@@ -271,15 +272,20 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/referencemarkrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/referencemarkrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/rendererfwd.h
+        ${CELESTIA_SRC_DIR}/celrender/rendertarget.h
         ${CELESTIA_SRC_DIR}/celrender/ringrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/ringrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/ringslice.h
+        ${CELESTIA_SRC_DIR}/celrender/sampledtexture.h
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/vertexobject.h
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.h
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/rendertarget.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/sampledtexture.h
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.h
         )
