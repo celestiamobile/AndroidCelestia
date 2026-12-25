@@ -245,6 +245,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/buffer.h
+        ${CELESTIA_SRC_DIR}/celrender/capabilities.h
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/eclipticlinerenderer.cpp
@@ -265,6 +266,9 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/nebularenderer.h
         ${CELESTIA_SRC_DIR}/celrender/openclusterrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/openclusterrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/pipelinestate.h
+        ${CELESTIA_SRC_DIR}/celrender/rasterstate.h
+        ${CELESTIA_SRC_DIR}/celrender/readback.h
         ${CELESTIA_SRC_DIR}/celrender/psfglowlargerenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/psfglowlargerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/psfpointlargerenderer.cpp
@@ -277,6 +281,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/ringrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/ringslice.h
         ${CELESTIA_SRC_DIR}/celrender/sampledtexture.h
+        ${CELESTIA_SRC_DIR}/celrender/shaderprogram.h
+        ${CELESTIA_SRC_DIR}/celrender/texturebinding.h
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/vertexobject.h
@@ -284,8 +290,14 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.h
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/capabilities.inc
+        ${CELESTIA_SRC_DIR}/celrender/gl/pipelinestate.inc
+        ${CELESTIA_SRC_DIR}/celrender/gl/profile.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/rasterstate.inc
+        ${CELESTIA_SRC_DIR}/celrender/gl/readback.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/rendertarget.h
         ${CELESTIA_SRC_DIR}/celrender/gl/sampledtexture.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/texturebinding.h
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.h
         )
