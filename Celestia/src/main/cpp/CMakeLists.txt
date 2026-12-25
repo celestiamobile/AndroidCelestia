@@ -305,8 +305,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/sampledtexture.h
         ${CELESTIA_SRC_DIR}/celrender/gl/sampler.h
         ${CELESTIA_SRC_DIR}/celrender/gl/texturebinding.h
-        ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.cpp
-        ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/vertexarray.cpp
+        ${CELESTIA_SRC_DIR}/celrender/gl/vertexarray.h
         )
 
 list(APPEND CELESTIA_SOURCES
