@@ -245,6 +245,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/buffer.h
+        ${CELESTIA_SRC_DIR}/celrender/commandencoder.h
         ${CELESTIA_SRC_DIR}/celrender/capabilities.h
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.h
@@ -287,12 +288,14 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/texturebinding.h
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/vertexobject.cpp
         ${CELESTIA_SRC_DIR}/celrender/vertexobject.h
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.h
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.h
         ${CELESTIA_SRC_DIR}/celrender/gl/capabilities.inc
+        ${CELESTIA_SRC_DIR}/celrender/gl/commandencoder.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/device.h
         ${CELESTIA_SRC_DIR}/celrender/gl/pipelinestate.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/profile.h
@@ -300,6 +303,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/readback.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/rendertarget.h
         ${CELESTIA_SRC_DIR}/celrender/gl/sampledtexture.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/sampler.h
         ${CELESTIA_SRC_DIR}/celrender/gl/texturebinding.h
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexobject.h
@@ -388,6 +392,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/gltftexture.h
         ${CELESTIA_SRC_DIR}/celengine/glshader.cpp
         ${CELESTIA_SRC_DIR}/celengine/glshader.h
+        ${CELESTIA_SRC_DIR}/celengine/glshadersource.cpp
         ${CELESTIA_SRC_DIR}/celengine/imageoverlay.cpp
         ${CELESTIA_SRC_DIR}/celengine/imageoverlay.h
         ${CELESTIA_SRC_DIR}/celengine/lightenv.h
@@ -452,6 +457,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/selection.h
         ${CELESTIA_SRC_DIR}/celengine/shadermanager.cpp
         ${CELESTIA_SRC_DIR}/celengine/shadermanager.h
+        ${CELESTIA_SRC_DIR}/celengine/shadersource.h
         ${CELESTIA_SRC_DIR}/celengine/shared.h
         ${CELESTIA_SRC_DIR}/celengine/simulation.cpp
         ${CELESTIA_SRC_DIR}/celengine/simulation.h
