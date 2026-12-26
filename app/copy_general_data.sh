@@ -12,8 +12,8 @@ CELESTIA_CONTENT_REPO_ROOT=`pwd`/../../CelestiaContent
 for directory in 'fonts' 'images' 'locale' 'scripts' 'shaders';do
     f=$CELESTIA_REPO_ROOT/$directory
     if [ ! -f $CELESTIA_ROOT/$directory ] || [ $f -nt $CELESTIA_ROOT/$directory ];then
-        echo "rsync -rv --quiet --exclude='CMakeLists.txt' $f $CELESTIA_ROOT"
-        rsync -rv --quiet --exclude='CMakeLists.txt' $f $CELESTIA_ROOT
+        echo "rsync -rv --quiet --exclude='CMakeLists.txt' --exclude='*.wgsl' $f $CELESTIA_ROOT"
+        rsync -rv --quiet --exclude='CMakeLists.txt' --exclude='*.wgsl' $f $CELESTIA_ROOT
     fi
 done
 
