@@ -258,10 +258,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/galaxyvolumerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/globularrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/globularrenderer.h
-        ${CELESTIA_SRC_DIR}/celrender/largestarrenderer.cpp
-        ${CELESTIA_SRC_DIR}/celrender/largestarrenderer.h
-        ${CELESTIA_SRC_DIR}/celrender/legacylargestarrenderer.cpp
-        ${CELESTIA_SRC_DIR}/celrender/legacylargestarrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/linerenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/linerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/nebularenderer.cpp
@@ -272,10 +268,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/pipelinestate.h
         ${CELESTIA_SRC_DIR}/celrender/rasterstate.h
         ${CELESTIA_SRC_DIR}/celrender/readback.h
-        ${CELESTIA_SRC_DIR}/celrender/psfglowlargerenderer.cpp
-        ${CELESTIA_SRC_DIR}/celrender/psfglowlargerenderer.h
-        ${CELESTIA_SRC_DIR}/celrender/psfpointlargerenderer.cpp
-        ${CELESTIA_SRC_DIR}/celrender/psfpointlargerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/referencemarkrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/referencemarkrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/rendererfwd.h
@@ -287,7 +279,9 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/shaderprogram.h
         ${CELESTIA_SRC_DIR}/celrender/texturebinding.h
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.cpp
+        ${CELESTIA_SRC_DIR}/celrender/skylinerenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/skygridrenderer.h
+        ${CELESTIA_SRC_DIR}/celrender/skylinerenderer.h
         ${CELESTIA_SRC_DIR}/celrender/vertexobject.cpp
         ${CELESTIA_SRC_DIR}/celrender/vertexobject.h
         ${CELESTIA_SRC_DIR}/celrender/gl/binder.cpp
@@ -311,6 +305,7 @@ list(APPEND CELESTIA_SOURCES
 
 list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/asterism.cpp
+        ${CELESTIA_SRC_DIR}/celengine/annotationtext.h
         ${CELESTIA_SRC_DIR}/celengine/asterism.h
         ${CELESTIA_SRC_DIR}/celengine/astroobj.h
         ${CELESTIA_SRC_DIR}/celengine/asyncresourcecache.h
@@ -404,6 +399,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/marker.h
         ${CELESTIA_SRC_DIR}/celengine/meshmanager.cpp
         ${CELESTIA_SRC_DIR}/celengine/meshmanager.h
+        ${CELESTIA_SRC_DIR}/celengine/meshpass.h
         ${CELESTIA_SRC_DIR}/celengine/modelgeometry.cpp
         ${CELESTIA_SRC_DIR}/celengine/modelgeometry.h
         ${CELESTIA_SRC_DIR}/celengine/name.cpp
@@ -455,6 +451,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/rotationmanager.h
         ${CELESTIA_SRC_DIR}/celengine/selection.cpp
         ${CELESTIA_SRC_DIR}/celengine/selection.h
+        ${CELESTIA_SRC_DIR}/celengine/selectionpointer.h
         ${CELESTIA_SRC_DIR}/celengine/shadermanager.cpp
         ${CELESTIA_SRC_DIR}/celengine/shadermanager.h
         ${CELESTIA_SRC_DIR}/celengine/shadersource.h
@@ -472,6 +469,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/starcolors.h
         ${CELESTIA_SRC_DIR}/celengine/star.cpp
         ${CELESTIA_SRC_DIR}/celengine/star.h
+        ${CELESTIA_SRC_DIR}/celengine/starbatch.h
         ${CELESTIA_SRC_DIR}/celengine/stardb.cpp
         ${CELESTIA_SRC_DIR}/celengine/stardb.h
         ${CELESTIA_SRC_DIR}/celengine/stardbbuilder.cpp
