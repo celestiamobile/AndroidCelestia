@@ -247,6 +247,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/boundariesrenderer.h
         ${CELESTIA_SRC_DIR}/celrender/buffer.h
         ${CELESTIA_SRC_DIR}/celrender/commandencoder.h
+        ${CELESTIA_SRC_DIR}/celrender/compute.h
         ${CELESTIA_SRC_DIR}/celrender/capabilities.h
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.cpp
         ${CELESTIA_SRC_DIR}/celrender/cometrenderer.h
@@ -291,6 +292,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/buffer.h
         ${CELESTIA_SRC_DIR}/celrender/gl/capabilities.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/commandencoder.cpp
+        ${CELESTIA_SRC_DIR}/celrender/gl/compute.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/device.h
         ${CELESTIA_SRC_DIR}/celrender/gl/glshader.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/glshader.h
