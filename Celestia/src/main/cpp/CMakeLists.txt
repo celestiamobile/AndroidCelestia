@@ -175,6 +175,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celscript/lua/celx_vector.h
         ${CELESTIA_SRC_DIR}/celscript/lua/glcompat.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/glcompat.h
+        ${CELESTIA_SRC_DIR}/celscript/lua/scriptoverlay.inc
         ${CELESTIA_SRC_DIR}/celscript/lua/luascript.cpp
         ${CELESTIA_SRC_DIR}/celscript/lua/luascript.h
         )
@@ -298,6 +299,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/rendertarget.h
         ${CELESTIA_SRC_DIR}/celrender/gl/sampledtexture.h
         ${CELESTIA_SRC_DIR}/celrender/gl/sampler.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/scriptdraw.h
         ${CELESTIA_SRC_DIR}/celrender/gl/texturebinding.h
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexarray.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/vertexarray.h
@@ -416,6 +418,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/orbitsampler.h
         ${CELESTIA_SRC_DIR}/celengine/overlay.cpp
         ${CELESTIA_SRC_DIR}/celengine/overlay.h
+        ${CELESTIA_SRC_DIR}/celengine/overlayrenderer.h
         ${CELESTIA_SRC_DIR}/celengine/parseobject.cpp
         ${CELESTIA_SRC_DIR}/celengine/parseobject.h
         ${CELESTIA_SRC_DIR}/celengine/perspectiveprojectionmode.cpp
@@ -481,6 +484,7 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.cpp
         ${CELESTIA_SRC_DIR}/celengine/stellarclass.h
         ${CELESTIA_SRC_DIR}/celengine/surface.h
+        ${CELESTIA_SRC_DIR}/celengine/surfaceparams.h
         ${CELESTIA_SRC_DIR}/celengine/surfaceregions.cpp
         ${CELESTIA_SRC_DIR}/celengine/surfaceregions.h
         ${CELESTIA_SRC_DIR}/celengine/surfacepsf.cpp
