@@ -292,6 +292,9 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celrender/gl/capabilities.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/commandencoder.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/device.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/glshader.cpp
+        ${CELESTIA_SRC_DIR}/celrender/gl/glshader.h
+        ${CELESTIA_SRC_DIR}/celrender/gl/glshadersource.cpp
         ${CELESTIA_SRC_DIR}/celrender/gl/pipelinestate.inc
         ${CELESTIA_SRC_DIR}/celrender/gl/profile.h
         ${CELESTIA_SRC_DIR}/celrender/gl/rasterstate.inc
@@ -387,9 +390,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/gltfmaterial.h
         ${CELESTIA_SRC_DIR}/celengine/gltftexture.cpp
         ${CELESTIA_SRC_DIR}/celengine/gltftexture.h
-        ${CELESTIA_SRC_DIR}/celengine/glshader.cpp
-        ${CELESTIA_SRC_DIR}/celengine/glshader.h
-        ${CELESTIA_SRC_DIR}/celengine/glshadersource.cpp
         ${CELESTIA_SRC_DIR}/celengine/imageoverlay.cpp
         ${CELESTIA_SRC_DIR}/celengine/imageoverlay.h
         ${CELESTIA_SRC_DIR}/celengine/lightenv.h
