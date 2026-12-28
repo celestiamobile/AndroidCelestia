@@ -162,14 +162,12 @@ private:
     // Offscreen rendering members
     unsigned int offscreenFbo{ 0 };
     unsigned int offscreenTexture{ 0 };
-    unsigned int offscreenDepthRb{ 0 };
     int offscreenWidth{ 0 };
     int offscreenHeight{ 0 };
 
     // MSAA offscreen buffers (ES 3.0+)
     unsigned int msaaFbo{ 0 };
     unsigned int msaaColorRb{ 0 };
-    unsigned int msaaDepthRb{ 0 };
 
     // Quad shader members
     unsigned int quadProgram{ 0 };
@@ -195,7 +193,7 @@ bool CelestiaRenderer::initialize()
                 EGL_GREEN_SIZE, 8,
                 EGL_RED_SIZE, 8,
                 EGL_ALPHA_SIZE, 8,
-                EGL_DEPTH_SIZE, 16,
+                EGL_DEPTH_SIZE, 0,
                 EGL_SAMPLES, 4,
                 EGL_SAMPLE_BUFFERS, 1,
                 EGL_NONE
@@ -206,7 +204,7 @@ bool CelestiaRenderer::initialize()
                 EGL_GREEN_SIZE, 8,
                 EGL_RED_SIZE, 8,
                 EGL_ALPHA_SIZE, 8,
-                EGL_DEPTH_SIZE, 16,
+                EGL_DEPTH_SIZE, 0,
                 EGL_NONE
         };
 
@@ -597,10 +595,9 @@ void CelestiaRenderer::setupOffscreenBuffers() {
         offscreenWidth = width;
         offscreenHeight = height;
 
-        // Create regular FBO with texture and depth buffer (for resolve or non-MSAA rendering)
+        // The core owns scene depth; both presentation targets only need color.
         glGenFramebuffers(1, &offscreenFbo);
         glGenTextures(1, &offscreenTexture);
-        glGenRenderbuffers(1, &offscreenDepthRb);
 
         glBindTexture(GL_TEXTURE_2D, offscreenTexture);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
@@ -609,12 +606,8 @@ void CelestiaRenderer::setupOffscreenBuffers() {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-        glBindRenderbuffer(GL_RENDERBUFFER, offscreenDepthRb);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
-
         glBindFramebuffer(GL_FRAMEBUFFER, offscreenFbo);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, offscreenTexture, 0);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, offscreenDepthRb);
 
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
             LOG_ERROR("Resolve framebuffer incomplete");
@@ -624,20 +617,14 @@ void CelestiaRenderer::setupOffscreenBuffers() {
         if (enableMultisample) {
             glGenFramebuffers(1, &msaaFbo);
             glGenRenderbuffers(1, &msaaColorRb);
-            glGenRenderbuffers(1, &msaaDepthRb);
 
             // Create multisample color renderbuffer
             glBindRenderbuffer(GL_RENDERBUFFER, msaaColorRb);
             glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_RGBA8, width, height);
 
-            // Create multisample depth renderbuffer
-            glBindRenderbuffer(GL_RENDERBUFFER, msaaDepthRb);
-            glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_DEPTH_COMPONENT24, width, height);
-
             // Attach to MSAA framebuffer
             glBindFramebuffer(GL_FRAMEBUFFER, msaaFbo);
             glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, msaaColorRb);
-            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, msaaDepthRb);
 
             if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
                 LOG_ERROR("MSAA framebuffer incomplete");
@@ -659,10 +646,6 @@ void CelestiaRenderer::cleanupOffscreenBuffers() {
         glDeleteRenderbuffers(1, &msaaColorRb);
         msaaColorRb = 0;
     }
-    if (msaaDepthRb != 0) {
-        glDeleteRenderbuffers(1, &msaaDepthRb);
-        msaaDepthRb = 0;
-    }
     if (offscreenFbo != 0) {
         glDeleteFramebuffers(1, &offscreenFbo);
         offscreenFbo = 0;
@@ -670,10 +653,6 @@ void CelestiaRenderer::cleanupOffscreenBuffers() {
     if (offscreenTexture != 0) {
         glDeleteTextures(1, &offscreenTexture);
         offscreenTexture = 0;
-    }
-    if (offscreenDepthRb != 0) {
-        glDeleteRenderbuffers(1, &offscreenDepthRb);
-        offscreenDepthRb = 0;
     }
     if (quadProgram != 0) {
         glDeleteProgram(quadProgram);
@@ -819,7 +798,7 @@ void *CelestiaRenderer::threadCallback(void *self)
                     LOG_ERROR("eglMakeCurrent() for surface failed: %d", eglGetError());
                 } else {
                     glViewport(0, 0, renderer->surface.windowWidth, renderer->surface.windowHeight);
-                    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                    glClear(GL_COLOR_BUFFER_BIT);
                     renderer->drawTextureToScreen(renderer->offscreenTexture);
                     if (!SwappyGL_swap(renderer->display, renderer->surface.surface))
                         LOG_ERROR("SwappyGL_swap() for surface returned error %d", eglGetError());
@@ -830,7 +809,7 @@ void *CelestiaRenderer::threadCallback(void *self)
                     LOG_ERROR("eglMakeCurrent() for presentationSurface failed: %d", eglGetError());
                 } else {
                     glViewport(0, 0, renderer->presentationSurface.windowWidth, renderer->presentationSurface.windowHeight);
-                    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                    glClear(GL_COLOR_BUFFER_BIT);
                     renderer->drawTextureToScreen(renderer->offscreenTexture);
                     if (!SwappyGL_swap(renderer->display, renderer->presentationSurface.surface))
                         LOG_ERROR("SwappyGL_swap() for presentationSurface returned error %d", eglGetError());
