@@ -495,6 +495,8 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/terrain.h
         ${CELESTIA_SRC_DIR}/celengine/terrainlod.cpp
         ${CELESTIA_SRC_DIR}/celengine/terrainlod.h
+        ${CELESTIA_SRC_DIR}/celengine/terrainmeshshadows.cpp
+        ${CELESTIA_SRC_DIR}/celengine/terrainmeshshadows.h
         ${CELESTIA_SRC_DIR}/celengine/terrainrenderer.cpp
         ${CELESTIA_SRC_DIR}/celengine/terrainrenderer.h
         ${CELESTIA_SRC_DIR}/celengine/terraintiles.cpp
