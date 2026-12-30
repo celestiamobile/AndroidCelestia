@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-package space.celestia.mobilecelestia.celestia
+package space.celestia.celestiaui.compose
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -23,18 +23,80 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import space.celestia.celestia.AppCore
 import space.celestia.celestia.CelxTextRequest
 import space.celestia.celestiaui.utils.CelestiaString
 
 @Composable
-internal fun ScriptTextDialog(core: AppCore) {
+private fun ScriptHandlerEffect(core: AppCore, resumedOnly: Boolean, register: () -> (() -> Unit)) {
+    val owner = LocalLifecycleOwner.current
+    if (resumedOnly) {
+        LifecycleResumeEffect(core, owner) {
+            val unregister = register()
+            onPauseOrDispose { unregister() }
+        }
+    } else {
+        DisposableEffect(core, owner) {
+            var unregister: (() -> Unit)? = register()
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_DESTROY) {
+                    unregister?.invoke()
+                    unregister = null
+                }
+            }
+            owner.lifecycle.addObserver(observer)
+            onDispose {
+                owner.lifecycle.removeObserver(observer)
+                unregister?.invoke()
+            }
+        }
+    }
+}
+
+@Composable
+fun ScriptSystemAccessDialog(core: AppCore, resumedOnly: Boolean = false) {
+    val owner = LocalLifecycleOwner.current
+    var access by remember(core, owner) { mutableStateOf<Pair<String, CompletableDeferred<Int>>?>(null) }
+    ScriptHandlerEffect(core, resumedOnly) {
+        val handler = ScriptSystemAccessHandler(owner.lifecycleScope) { path, decision ->
+            access = path to decision
+        }
+        core.setSystemAccessHandler(handler)
+        return@ScriptHandlerEffect {
+            core.clearSystemAccessHandler(handler)
+            handler.dispose()
+            access = null
+        }
+    }
+
+    access?.let { (scriptPath, deferred) ->
+        fun finish(result: Int) {
+            if (access?.second !== deferred) return
+            access = null
+            deferred.complete(result)
+        }
+        val warning = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", "Alert message for scripts requesting system access")
+        SimpleAlertDialog(
+            onDismissRequest = { finish(AppCore.SYSTEM_ACCESS_DENIED) },
+            onConfirm = { finish(AppCore.SYSTEM_ACCESS_GRANTED) },
+            title = CelestiaString("Script System Access", "Alert title for scripts requesting system access"),
+            text = if (scriptPath.isEmpty()) warning else "$scriptPath\n\n$warning",
+            textModifier = Modifier.verticalScroll(rememberScrollState()),
+            showCancel = true
+        )
+    }
+}
+
+@Composable
+fun ScriptTextDialog(core: AppCore, resumedOnly: Boolean = false) {
     val owner = LocalLifecycleOwner.current
     var pending by remember(core, owner) { mutableStateOf<CelxTextRequest?>(null) }
-    DisposableEffect(core, owner) {
+    ScriptHandlerEffect(core, resumedOnly) {
         var disposed = false
         val handler = object : AppCore.TextRequestHandler {
             override fun show(request: CelxTextRequest) {
@@ -55,21 +117,12 @@ internal fun ScriptTextDialog(core: AppCore) {
                 }
             }
         }
-        fun dispose() {
-            if (disposed) return
+        core.setTextRequestHandler(handler)
+        return@ScriptHandlerEffect {
             disposed = true
             core.clearTextRequestHandler(handler)
             pending?.complete(null)
             pending = null
-        }
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_DESTROY) dispose()
-        }
-        core.setTextRequestHandler(handler)
-        owner.lifecycle.addObserver(observer)
-        onDispose {
-            owner.lifecycle.removeObserver(observer)
-            dispose()
         }
     }
 

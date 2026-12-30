@@ -49,7 +49,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
@@ -57,6 +56,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import space.celestia.celestia.AppCore
+import space.celestia.celestiaui.compose.ScriptSystemAccessDialog
+import space.celestia.celestiaui.compose.ScriptTextDialog
 import space.celestia.celestiaui.compose.SimpleAlertDialog
 import space.celestia.celestiaui.settings.ToolbarAction
 import space.celestia.celestiaui.settings.toolbarItems
@@ -121,7 +122,6 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
     var showInteractionOverlay by remember { mutableStateOf(false) }
     var interactionMode by rememberSaveable(stateSaver = InteractionModeSaver) { mutableStateOf(CelestiaInteraction.InteractionMode.Object) }
     var alert by remember { mutableStateOf<CelestiaAlert?>(null) }
-    var systemAccessRequest by remember { mutableStateOf<Pair<String, CompletableDeferred<Int>>?>(null) }
 
     fun stopZoom(mode: CelestiaInteraction.ZoomMode? = null) {
         if (mode != null && viewInteraction?.zoomMode != mode) return
@@ -371,17 +371,7 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
                 }
             }
 
-            DisposableEffect(lifeCycleOwner, viewModel.appCore) {
-                val handler = ScriptSystemAccessHandler(lifeCycleOwner.lifecycleScope) { scriptPath, deferred ->
-                    systemAccessRequest = scriptPath to deferred
-                }
-                viewModel.appCore.setSystemAccessHandler(handler)
-                onDispose {
-                    viewModel.appCore.clearSystemAccessHandler(handler)
-                    handler.dispose()
-                    systemAccessRequest = null
-                }
-            }
+            ScriptSystemAccessDialog(viewModel.appCore)
 
             DisposableEffect(isControlViewVisible, viewInteraction) {
                 val interaction = viewInteraction
@@ -392,24 +382,6 @@ fun CelestiaScreen(controlViewVisible: Boolean, onControlViewVisibilityChanged: 
                 }
             }
         }
-    }
-
-    systemAccessRequest?.let { (scriptPath, deferred) ->
-        val warning = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", "Alert message for scripts requesting system access")
-        SimpleAlertDialog(
-            onDismissRequest = {
-                systemAccessRequest = null
-                deferred.complete(AppCore.SYSTEM_ACCESS_DENIED)
-            },
-            onConfirm = {
-                systemAccessRequest = null
-                deferred.complete(AppCore.SYSTEM_ACCESS_GRANTED)
-            },
-            title = CelestiaString("Script System Access", "Alert title for scripts requesting system access"),
-            text = if (scriptPath.isEmpty()) warning else "$scriptPath\n\n$warning",
-            textModifier = Modifier.verticalScroll(rememberScrollState()),
-            showCancel = true
-        )
     }
 
     alert?.let { content ->

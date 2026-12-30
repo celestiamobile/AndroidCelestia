@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-package space.celestia.mobilecelestia.celestia
+package space.celestia.celestiaui.compose
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
