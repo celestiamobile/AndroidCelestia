@@ -15,15 +15,14 @@
 #include <celengine/perspectiveprojectionmode.h>
 #include <celengine/textlayout.h>
 #include <celmath/frustum.h>
-#include <celttf/truetypefont.h>
+#include <celttf/fontcache.h>
 #include <celutil/gettext.h>
 
 #include <filesystem>
 #include <string>
 #include <string_view>
 
-#include <EGL/egl.h>
-#include <EGL/eglext.h>
+#include <epoxy/egl.h>
 #include <epoxy/gl.h>
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
@@ -1222,7 +1221,7 @@ void CelestiaOpenXR::renderEye(int eyeIndex,
                 else
                     mainFontPath += ",24";
 
-                auto font = LoadTextureFont(renderer, std::filesystem::path("fonts") / mainFontPath);
+                auto font = renderer->getFontCache()->loadFont(std::filesystem::path("fonts") / mainFontPath);
                 if (font != nullptr) {
                     overlay = std::make_unique<Overlay>(*renderer);
                     overlay->setFont(font);

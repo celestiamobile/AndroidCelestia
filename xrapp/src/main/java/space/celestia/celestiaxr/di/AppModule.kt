@@ -211,7 +211,6 @@ object AppModule {
             enableMultisample = coreSettings[sceneMSAAKey] == "1",
             enablePresentationMultisample = appSettings[PreferenceManager.PredefinedKey.PresentationMSAA] == "true",
             resolutionMultiplier = resolutionMultiplier,
-            enableSRGBRendering = appSettings[PreferenceManager.PredefinedKey.SRGBRendering] == "true",
             shadowMapSize = appSettings[PreferenceManager.PredefinedKey.ShadowMapSize]?.toIntOrNull() ?: 0,
             enableMixedImmersion = appSettings[PreferenceManager.PredefinedKey.MixedImmersion] == "true"
         )
@@ -226,7 +225,7 @@ object AppModule {
     @Singleton
     @Provides
     fun provideFeatureFlagsManager(@ApplicationContext context: Context, resourceAPI: ResourceAPIService, @AppSettingsNoBackup appSettings: PreferenceManager, platform: Platform): FeatureFlagsManager {
-        return FeatureFlagsManager(resourceAPI = resourceAPI, preferenceManager = appSettings, platform = platform.name, distribution = null, version = context.versionName, overrideFile = File(context.filesDir, "feature-flags.json"))
+        return FeatureFlagsManager(resourceAPI = resourceAPI, preferenceManager = appSettings, platform = platform.name, distribution = { platform.distribution() }, version = context.versionName, overrideFile = File(context.filesDir, "feature-flags.json"))
     }
 
     @Singleton

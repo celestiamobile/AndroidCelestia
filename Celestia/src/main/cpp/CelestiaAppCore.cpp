@@ -368,7 +368,7 @@ Java_space_celestia_celestia_AppCore_c_1setRendererMixedImmersion(JNIEnv * /*env
                                                                   jlong ptr, jboolean mixed_immersion) {
     auto core = (CelestiaCore *)ptr;
     if (core->getRenderer() != nullptr)
-        core->getRenderer()->setMixedImmersion(mixed_immersion == JNI_TRUE);
+        core->getRenderer()->setTransparentBackground(mixed_immersion == JNI_TRUE);
 }
 
 extern "C"

@@ -269,6 +269,9 @@ class XRActivity : ComponentActivity() {
                     action.invoke(appCore, up)
                 }
                 JoystickAction.Key.None -> {}
+                JoystickAction.Key.Default -> {
+                    if (up) appCore.joystickButtonUp(button) else appCore.joystickButtonDown(button)
+                }
                 JoystickAction.Key.ShowMenu -> {
                     if (up) {
                         lifecycleScope.launch {
@@ -524,7 +527,7 @@ class XRActivity : ComponentActivity() {
         // Set up locale
         AppCore.setLocaleDirectoryPath("$data/locale", language, countryCode)
 
-        if (!appCore.startSimulation(cfg, addonDirs, luaHooks, appStatusReporter)) {
+        if (!appCore.startSimulation(cfg, addonDirs, luaHooks, featureFlags.meshLod, appStatusReporter)) {
             val fallbackConfigPath = defaultFilePaths.configFilePath
             val fallbackDataPath = defaultFilePaths.dataDirectoryPath
             if (fallbackConfigPath != cfg || fallbackDataPath != data) {
@@ -533,7 +536,7 @@ class XRActivity : ComponentActivity() {
                 }
                 AppCore.chdir(fallbackDataPath)
                 AppCore.setLocaleDirectoryPath("$fallbackDataPath/locale", language, countryCode)
-                if (!appCore.startSimulation(fallbackConfigPath, addonDirs, luaHooks, appStatusReporter)) {
+                if (!appCore.startSimulation(fallbackConfigPath, addonDirs, luaHooks, featureFlags.meshLod, appStatusReporter)) {
                     appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
                     return false
                 }
@@ -543,7 +546,7 @@ class XRActivity : ComponentActivity() {
             }
         }
 
-        if (!appCore.startRenderer(renderSettings.enableSRGBRendering, renderSettings.shadowMapSize, if (renderSettings.enableMultisample) 4 else 1, featureFlags.systemFonts)) {
+        if (!appCore.startRenderer(renderSettings.shadowMapSize, if (renderSettings.enableMultisample) 4 else 1, featureFlags.systemFonts)) {
             appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
             return false
         }
@@ -559,7 +562,8 @@ class XRActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val CURRENT_DATA_VERSION = "183"
+        private const val CURRENT_DATA_VERSION = "239"
+        // 239: Refresh exposure shaders
         // 183: 26.10.0 Data update (60316cf1c7df289b44b3c99711913bdbf1daea2e)
         // 177: 26.8.1 Localization update data update (94ae7673d7dd615acc3dbc483f2a7304099b2ad8)
         // 170: 1.9.22 Localization update data update (06a9edde21ea0af1f016255ed1cdc8b73f9cad79)
