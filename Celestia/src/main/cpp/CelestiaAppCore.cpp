@@ -326,7 +326,7 @@ Java_space_celestia_celestia_AppCore_c_1startRenderer(JNIEnv *env, jclass clazz,
     auto core = fromHandle<CelestiaCore>(ptr);
     core->setFontProvider(system_fonts == JNI_TRUE ? createAndroidNativeFontProvider() : nullptr);
 
-    if (!core->initRenderer(celestia::engine::TextureResolution::medres, true,
+    if (!core->initRenderer(celestia::engine::TextureResolution::medres,
                             samples > 1 ? static_cast<unsigned int>(samples) : 1u))
         return JNI_FALSE;
 
