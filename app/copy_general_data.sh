@@ -17,7 +17,7 @@ for directory in 'fonts' 'images' 'locale' 'scripts' 'shaders';do
     fi
 done
 
-for directory in 'data' 'extras' 'extras-standard' 'models' 'textures' 'warp';do
+for directory in 'data' 'extras' 'extras-standard' 'models' 'textures';do
     f=$CELESTIA_CONTENT_REPO_ROOT/$directory
     if [ ! -f $CELESTIA_ROOT/$directory ] || [ $f -nt $CELESTIA_ROOT/$directory ];then
         echo "rsync -rv --quiet --exclude='CMakeLists.txt' --exclude='well-known-dsonames.txt' --exclude='well-known-starnames.txt' $f $CELESTIA_ROOT"
