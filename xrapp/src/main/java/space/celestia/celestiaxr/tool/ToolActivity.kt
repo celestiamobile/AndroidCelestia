@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import space.celestia.celestia.AppCore
 import space.celestia.celestiaui.compose.Mdc3Theme
+import space.celestia.celestiaui.compose.ScriptSystemAccessDialog
+import space.celestia.celestiaui.compose.ScriptTextDialog
 import space.celestia.celestiaui.favorite.FavoriteBookmarkItem
 import space.celestia.celestiaui.info.model.perform
 import space.celestia.celestiaui.resource.model.ResourceAPIService
@@ -106,6 +108,8 @@ class ToolActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             Mdc3Theme {
+                ScriptSystemAccessDialog(appCore, resumedOnly = true)
+                ScriptTextDialog(appCore, resumedOnly = true)
                 val scope = rememberCoroutineScope()
                 ToolScreen(
                     backStack = viewModel.backStack,

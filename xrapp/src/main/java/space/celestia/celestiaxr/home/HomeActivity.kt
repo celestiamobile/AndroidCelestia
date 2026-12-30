@@ -10,13 +10,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
+import space.celestia.celestia.AppCore
 import space.celestia.celestiaui.compose.Mdc3Theme
+import space.celestia.celestiaui.compose.ScriptSystemAccessDialog
+import space.celestia.celestiaui.compose.ScriptTextDialog
 import space.celestia.celestiaxr.di.PanelState
 import space.celestia.celestiaxr.tool.ToolActivity
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity: AppCompatActivity() {
+    @Inject
+    lateinit var appCore: AppCore
+
     @PanelState
     @Inject
     lateinit var panelState: MutableState<Boolean>
@@ -26,6 +32,8 @@ class HomeActivity: AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             Mdc3Theme {
+                ScriptSystemAccessDialog(appCore, resumedOnly = true)
+                ScriptTextDialog(appCore, resumedOnly = true)
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     HomeScreen(innerPadding)
                 }
