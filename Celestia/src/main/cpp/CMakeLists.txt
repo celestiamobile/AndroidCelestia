@@ -354,8 +354,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/eclipse.h
         ${CELESTIA_SRC_DIR}/celengine/eclipsetexture.cpp
         ${CELESTIA_SRC_DIR}/celengine/eclipsetexture.h
-        ${CELESTIA_SRC_DIR}/celengine/fisheyeprojectionmode.cpp
-        ${CELESTIA_SRC_DIR}/celengine/fisheyeprojectionmode.h
         ${CELESTIA_SRC_DIR}/celengine/frame.cpp
         ${CELESTIA_SRC_DIR}/celengine/frame.h
         ${CELESTIA_SRC_DIR}/celengine/framebuffer.cpp
@@ -529,8 +527,6 @@ list(APPEND CELESTIA_SOURCES
         ${CELESTIA_SRC_DIR}/celengine/virtualtex.h
         ${CELESTIA_SRC_DIR}/celengine/visibleregion.cpp
         ${CELESTIA_SRC_DIR}/celengine/visibleregion.h
-        ${CELESTIA_SRC_DIR}/celengine/warpmesh.cpp
-        ${CELESTIA_SRC_DIR}/celengine/warpmesh.h
         )
 
 list(APPEND CELESTIA_SOURCES

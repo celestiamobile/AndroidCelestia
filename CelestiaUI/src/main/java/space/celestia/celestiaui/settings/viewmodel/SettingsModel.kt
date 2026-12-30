@@ -141,7 +141,6 @@ enum class SettingsKey : PreferenceManager.Key {
     EnableFocusZooming,
     EnableInteractionInertia,
     EnableAlignCameraToSurfaceOnLand,
-    SeparateRayleighMieScaleHeights,
     SceneMSAA,
     // Int values
     TimeZone,
@@ -305,7 +304,6 @@ enum class SettingsKey : PreferenceManager.Key {
             EnableFocusZooming -> CelestiaString("Focus Zooming", "")
             EnableInteractionInertia -> CelestiaString("Interaction Inertia", "")
             EnableAlignCameraToSurfaceOnLand -> CelestiaString("Align to Surface on Landing", "Option to align camera to surface when landing")
-            SeparateRayleighMieScaleHeights -> CelestiaString("Separate Rayleigh and Mie Scale Heights", "Atmosphere rendering quality setting")
             TimeZone -> CelestiaString("Time Zone", "")
             DateFormat -> CelestiaString("Date Format", "")
             Resolution -> CelestiaString("Texture Resolution", "")
@@ -459,7 +457,6 @@ enum class SettingsKey : PreferenceManager.Key {
                 EnableFocusZooming,
                 EnableInteractionInertia,
                 EnableAlignCameraToSurfaceOnLand,
-                SeparateRayleighMieScaleHeights,
                 SceneMSAA,
             )
 

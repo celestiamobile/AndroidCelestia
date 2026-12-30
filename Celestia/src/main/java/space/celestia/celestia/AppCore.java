@@ -1036,10 +1036,6 @@ public class AppCore {
     public int getCloudSegmentCount() { return c_getCloudSegmentCount(pointer); }
     private static native void c_setCloudSegmentCount(long pointer, int count);
     private static native int c_getCloudSegmentCount(long pointer);
-    public void setSeparateRayleighMieScaleHeights(boolean enabled) { c_setSeparateRayleighMieScaleHeights(pointer, enabled); }
-    public boolean getSeparateRayleighMieScaleHeights() { return c_getSeparateRayleighMieScaleHeights(pointer); }
-    private static native void c_setSeparateRayleighMieScaleHeights(long pointer, boolean enabled);
-    private static native boolean c_getSeparateRayleighMieScaleHeights(long pointer);
     public void setStarStyle(int starStyle) { c_setStarStyle(pointer, starStyle);}
     public int getStarStyle() { return c_getStarStyle(pointer); }
     private static native void c_setStarStyle(long pointer, int starStyle);

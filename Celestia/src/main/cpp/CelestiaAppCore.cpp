@@ -1257,18 +1257,6 @@ Java_space_celestia_celestia_AppCore_c_1getCloudSegmentCount(JNIEnv*, jclass, jl
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_space_celestia_celestia_AppCore_c_1setSeparateRayleighMieScaleHeights(JNIEnv*, jclass, jlong pointer, jboolean value) {
-    auto core = fromHandle<CelestiaCore>(pointer);
-    core->getRenderer()->setSeparateRayleighMieScaleHeights(value == JNI_TRUE);
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_space_celestia_celestia_AppCore_c_1getSeparateRayleighMieScaleHeights(JNIEnv*, jclass, jlong pointer) {
-    auto core = fromHandle<CelestiaCore>(pointer);
-    return core->getRenderer()->getSeparateRayleighMieScaleHeights() ? JNI_TRUE : JNI_FALSE;
-}
-
-extern "C" JNIEXPORT void JNICALL
 Java_space_celestia_celestia_AppCore_c_1setHudDetail(JNIEnv *env, jclass clazz, jlong pointer, jint value) {
     auto core = fromHandle<CelestiaCore>(pointer);
     core->setHudDetail(value);

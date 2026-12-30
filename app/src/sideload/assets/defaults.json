@@ -42,7 +42,6 @@
     "Resolution": 1,
     "AtmosphereSegmentCount": 3,
     "CloudSegmentCount": 2,
-    "SeparateRayleighMieScaleHeights": 0,
     "ShowLocationLabels": 0,
     "ShowMoonOrbits": 1,
     "ShowAutoMag": 1,
