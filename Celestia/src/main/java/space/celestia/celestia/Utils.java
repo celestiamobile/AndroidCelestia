@@ -26,6 +26,10 @@ public class Utils {
     public static native @NonNull
     Vector rectToSpherical(@NonNull Vector rect);
     public static native double AUToKilometers(double au);
+    public static native double lightYearsToParsecs(double ly);
+    public static native double parsecsToLightYears(double pc);
+    public static native double kilometersToLightYears(double km);
+    public static native double kilometersToAU(double km);
     public static native double degFromRad(double rad);
     public static native float[] transformQuaternion(float[] q, float angleZ);
 

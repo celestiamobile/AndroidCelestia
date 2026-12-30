@@ -11,6 +11,7 @@
 #include <numbers>
 
 #include "CelestiaVector.h"
+#include <celastro/astro.h>
 #include <celastro/date.h>
 #include <celengine/observer.h>
 
@@ -74,6 +75,30 @@ Java_space_celestia_celestia_Utils_getMilliSecondsFromEpochFromJulianDay(JNIEnv 
                                                                          jdouble julian_day) {
     static auto epoch = celestia::astro::Date(1970, 1, 1);
     return static_cast<jlong>((celestia::astro::TDBtoUTC(julian_day) - epoch) * 86400.0 * 1000.0);
+}
+
+extern "C"
+JNIEXPORT jdouble JNICALL
+Java_space_celestia_celestia_Utils_lightYearsToParsecs(JNIEnv *env, jclass clazz, jdouble ly) {
+    return celestia::astro::lightYearsToParsecs(ly);
+}
+
+extern "C"
+JNIEXPORT jdouble JNICALL
+Java_space_celestia_celestia_Utils_parsecsToLightYears(JNIEnv *env, jclass clazz, jdouble pc) {
+    return celestia::astro::parsecsToLightYears(pc);
+}
+
+extern "C"
+JNIEXPORT jdouble JNICALL
+Java_space_celestia_celestia_Utils_kilometersToLightYears(JNIEnv *env, jclass clazz, jdouble km) {
+    return celestia::astro::kilometersToLightYears(km);
+}
+
+extern "C"
+JNIEXPORT jdouble JNICALL
+Java_space_celestia_celestia_Utils_kilometersToAU(JNIEnv *env, jclass clazz, jdouble km) {
+    return celestia::astro::kilometersToAU(km);
 }
 
 extern "C"
