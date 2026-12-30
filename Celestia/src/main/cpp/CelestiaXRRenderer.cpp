@@ -27,6 +27,8 @@
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
 
+#include "CelestiaJNI.h"
+
 using namespace Eigen;
 
 // ── Logging helpers ───────────────────────────────────────────────────────────
@@ -403,6 +405,8 @@ void CelestiaOpenXR::renderLoop() {
         return;
     }
 
+    renderThreadEnv = env;
+
     // Render loop
     while (active && !exitRequested) {
         if (!pollEvents(env)) {
@@ -437,6 +441,7 @@ void CelestiaOpenXR::renderLoop() {
     }
 
     // Detach from JVM
+    renderThreadEnv = nullptr;
     jvm->DetachCurrentThread();
 }
 
