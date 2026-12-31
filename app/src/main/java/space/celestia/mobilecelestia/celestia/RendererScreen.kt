@@ -100,7 +100,8 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
         AppCore.setLocaleDirectoryPath("$pathToLoad/locale", languageOverride, countryCode)
 
         // Reading config, data
-        if (!viewModel.appCore.startSimulation(cfgToLoad, addonDirs, luaHooks, viewModel.featureFlags.meshLod, viewModel.appStatusReporter)) {
+        val flags = viewModel.featureFlags
+        if (!viewModel.appCore.startSimulation(cfgToLoad, addonDirs, luaHooks, flags.meshLod, flags.reverseZ, viewModel.appStatusReporter)) {
             // Read from fallback
             val fallbackConfigPath = viewModel.defaultFilePaths.configFilePath
             val fallbackDataPath = viewModel.defaultFilePaths.dataDirectoryPath
@@ -108,7 +109,7 @@ fun RendererScreen(pathToLoad: String, cfgToLoad: String, addonDirsToLoad: List<
                 celestiaRendererLoadingFromFallback()
                 AppCore.chdir(fallbackDataPath)
                 AppCore.setLocaleDirectoryPath("$fallbackDataPath/locale", languageOverride, countryCode)
-                if (!viewModel.appCore.startSimulation(fallbackConfigPath, addonDirs, luaHooks, viewModel.featureFlags.meshLod, viewModel.appStatusReporter)) {
+                if (!viewModel.appCore.startSimulation(fallbackConfigPath, addonDirs, luaHooks, flags.meshLod, flags.reverseZ, viewModel.appStatusReporter)) {
                     viewModel.appStatusReporter.updateState(AppStatusReporter.State.LOADING_FAILURE)
                     return false
                 }
