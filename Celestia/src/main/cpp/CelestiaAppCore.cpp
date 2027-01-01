@@ -1416,6 +1416,26 @@ Java_space_celestia_celestia_AppCore_c_1getBloomRadius(JNIEnv *, jclass, jlong p
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setDiffractionSpikes(JNIEnv *, jclass, jlong pointer, jboolean enabled) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setDiffractionSpikes(enabled == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_space_celestia_celestia_AppCore_c_1getDiffractionSpikes(JNIEnv *, jclass, jlong pointer) {
+    return fromHandle<CelestiaCore>(pointer)->getRenderer()->getDiffractionSpikes() ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setLensFlare(JNIEnv *, jclass, jlong pointer, jboolean enabled) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setLensFlare(enabled == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_space_celestia_celestia_AppCore_c_1getLensFlare(JNIEnv *, jclass, jlong pointer) {
+    return fromHandle<CelestiaCore>(pointer)->getRenderer()->getLensFlare() ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_space_celestia_celestia_AppCore_c_1setCameraExposureEV(JNIEnv *, jclass, jlong pointer, jfloat value) {
     fromHandle<CelestiaCore>(pointer)->getRenderer()->setCameraExposure(std::exp2(value));
 }

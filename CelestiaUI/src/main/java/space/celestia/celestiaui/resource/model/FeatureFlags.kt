@@ -14,5 +14,7 @@ data class FeatureFlags(
     val systemFonts: Boolean = false,
     val interactionInertia: Boolean = false,
     val meshLod: Boolean = false,
-    val reverseZ: Boolean = false
+    val reverseZ: Boolean = false,
+    val diffractionSpikes: Boolean = false,
+    val lensFlare: Boolean = false
 )

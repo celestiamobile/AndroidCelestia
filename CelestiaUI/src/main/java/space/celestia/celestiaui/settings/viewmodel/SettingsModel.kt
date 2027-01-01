@@ -168,6 +168,8 @@ enum class SettingsKey : PreferenceManager.Key {
     StarExposure,
     BloomStrength,
     BloomRadius,
+    DiffractionSpikes,
+    LensFlare,
     CameraExposureEV,
     AutoExposureCompensation,
     Exposure;
@@ -297,6 +299,8 @@ enum class SettingsKey : PreferenceManager.Key {
             ExposureMode -> CelestiaString("Camera Exposure (Experimental)", "Output rendering settings")
             BloomStrength -> CelestiaString("Bloom Strength", "Output rendering setting")
             BloomRadius -> CelestiaString("Bloom Radius", "Output rendering setting")
+            DiffractionSpikes -> CelestiaString("Diffraction Spikes", "Output rendering setting")
+            LensFlare -> CelestiaString("Lens Flare", "Output rendering setting")
             CameraExposureEV -> CelestiaString("Camera Exposure (EV)", "Camera exposure setting")
             AutoExposureCompensation -> CelestiaString("Exposure Compensation (EV)", "Camera exposure setting")
             AutoExposureMeteringRate -> CelestiaString("Metering Rate (Hz)", "Camera exposure setting")
@@ -460,6 +464,8 @@ enum class SettingsKey : PreferenceManager.Key {
                 EnableInteractionInertia,
                 EnableAlignCameraToSurfaceOnLand,
                 SceneMSAA,
+                DiffractionSpikes,
+                LensFlare,
             )
 
         val allIntCases: List<SettingsKey>

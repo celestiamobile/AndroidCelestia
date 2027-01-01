@@ -18,7 +18,9 @@ enum class LabFlag(val rawName: String) : PreferenceManager.Key {
     SystemFonts("systemFonts"),
     InteractionInertia("interactionInertia"),
     MeshLod("meshLod"),
-    ReverseZ("reverseZ");
+    ReverseZ("reverseZ"),
+    DiffractionSpikes("diffractionSpikes"),
+    LensFlare("lensFlare");
 
     override val valueString get() = "Lab.$rawName"
 
@@ -94,6 +96,8 @@ class FeatureFlagsManager(
             interactionInertia = value(LabFlag.InteractionInertia),
             meshLod = value(LabFlag.MeshLod),
             reverseZ = value(LabFlag.ReverseZ),
+            diffractionSpikes = value(LabFlag.DiffractionSpikes),
+            lensFlare = value(LabFlag.LensFlare),
         )
     }
 }

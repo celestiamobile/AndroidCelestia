@@ -1080,6 +1080,16 @@ public class AppCore {
     private static native void c_setBloomRadius(long pointer, float radius);
     private static native float c_getBloomRadius(long pointer);
 
+    public void setDiffractionSpikes(boolean enabled) { c_setDiffractionSpikes(pointer, enabled); }
+    public boolean getDiffractionSpikes() { return c_getDiffractionSpikes(pointer); }
+    private static native void c_setDiffractionSpikes(long pointer, boolean enabled);
+    private static native boolean c_getDiffractionSpikes(long pointer);
+
+    public void setLensFlare(boolean enabled) { c_setLensFlare(pointer, enabled); }
+    public boolean getLensFlare() { return c_getLensFlare(pointer); }
+    private static native void c_setLensFlare(long pointer, boolean enabled);
+    private static native boolean c_getLensFlare(long pointer);
+
     public void setCameraExposureEV(double ev) { c_setCameraExposureEV(pointer, (float)ev); }
     public double getCameraExposureEV() { return c_getCameraExposureEV(pointer); }
     private static native void c_setCameraExposureEV(long pointer, float ev);

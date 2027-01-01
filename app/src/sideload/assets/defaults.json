@@ -96,6 +96,8 @@
     "ToneMapping": 0,
     "BloomStrength": 0.0,
     "BloomRadius": 0.5,
+    "DiffractionSpikes": 0,
+    "LensFlare": 0,
     "ExposureMode": 0,
     "CameraExposureEV": 0.0,
     "AutoExposureCompensation": 0.0,

@@ -153,6 +153,12 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                     ).visibleWhen {
                         it.appCore.bloomStrength > 0.0
                     },
+                    SettingsSwitchItem(SettingsKey.DiffractionSpikes, SettingsSwitchItem.Representation.Switch).visibleWhen {
+                        it.featureFlags.showDiffractionSpikes(it.appCore.bloomStrength)
+                    },
+                    SettingsSwitchItem(SettingsKey.LensFlare, SettingsSwitchItem.Representation.Switch).visibleWhen {
+                        it.featureFlags.showLensFlare(it.appCore.bloomStrength, it.switchValue(SettingsKey.DiffractionSpikes.valueString))
+                    },
                 ),
             ),
             SettingsCommonItem.Section(

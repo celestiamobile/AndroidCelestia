@@ -67,6 +67,7 @@ import space.celestia.celestiaui.settings.viewmodel.SettingsViewModel
 import space.celestia.celestiaui.settings.viewmodel.isVisible
 import space.celestia.celestiaui.settings.viewmodel.resolvedItem
 import space.celestia.celestiaui.settings.viewmodel.settingUnmarkAllID
+import space.celestia.celestiaui.settings.viewmodel.switchValue
 import space.celestia.celestiaui.utils.CelestiaString
 import space.celestia.celestiaui.utils.PreferenceManager
 import java.text.NumberFormat
@@ -151,7 +152,7 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
     when (item) {
         is SettingsSwitchItem -> {
             var on by remember {
-                mutableStateOf(viewModel.appCore.getBooleanValueForPield(item.key))
+                mutableStateOf(viewModel.switchValue(item.key))
             }
             when (item.representation) {
                 SettingsSwitchItem.Representation.Switch -> {
