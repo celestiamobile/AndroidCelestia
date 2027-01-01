@@ -109,6 +109,14 @@ const static std::string BROWSER_ITEM_CHILDREN_KEY = "children";
 
 using BrowserItemMap = std::map<std::string, std::pair<jlong, std::string>>;
 
+static std::string uniqueBrowserKey(const auto& items, const std::string& name)
+{
+    auto key = name;
+    for (int index = 2; items.contains(key); ++index)
+        key = name + " (" + std::to_string(index) + ")";
+    return key;
+}
+
 static json create_browser_item(std::string const& name, jint key, const BrowserItemMap &mp) {
     json j;
     j[BROWSER_ITEM_NAME_KEY] = name;
@@ -123,6 +131,14 @@ static json create_browser_item(std::string const& name, jint key, const Browser
     }
     j[BROWSER_ITEM_CHILDREN_KEY] = items;
     return j;
+}
+
+static void addSurfaceFeatures(json& parent, const BrowserItemMap& features)
+{
+    if (features.empty())
+        return;
+    std::string name = _("Surface Features");
+    parent[uniqueBrowserKey(parent, name)] = create_browser_item(name, BROWSER_ITEM_TYPE_BODY, features);
 }
 
 static void create_browser_item_and_add(json &parent, std::string const& name, int key, const BrowserItemMap &mp) {
@@ -149,6 +165,7 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForStar(JNIEnv *env, jclass 
         BrowserItemMap asteroids;
         BrowserItemMap comets;
         BrowserItemMap spacecrafts;
+        BrowserItemMap surfaceFeatures;
 
         for (int i = 0; i < sysSize; i++) {
             Body* body = sys->getBody(i);
@@ -188,6 +205,9 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForStar(JNIEnv *env, jclass 
                 case BodyClassification::Spacecraft:
                     spacecrafts[name] = jitem;
                     break;
+                case BodyClassification::SurfaceFeature:
+                    surfaceFeatures[uniqueBrowserKey(surfaceFeatures, name)] = jitem;
+                    break;
                 default:
                     topLevel[name] = jitem;
                     break;
@@ -220,6 +240,8 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForStar(JNIEnv *env, jclass 
 
         if (!spacecrafts.empty())
             create_browser_item_and_add(j, _("Spacecraft"), BROWSER_ITEM_TYPE_BODY, spacecrafts);
+
+        addSurfaceFeatures(j, surfaceFeatures);
     }
 
     return env->NewStringUTF(j.dump(-1, ' ', false, nlohmann::detail::error_handler_t::replace).c_str());
@@ -241,6 +263,7 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
         BrowserItemMap minorMoons;
         BrowserItemMap comets;
         BrowserItemMap spacecrafts;
+        BrowserItemMap surfaceFeatures;
 
         int i;
         for (i = 0; i < sysSize; i++)
@@ -275,6 +298,9 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
                 case BodyClassification::Spacecraft:
                     spacecrafts[name] = jitem;
                     break;
+                case BodyClassification::SurfaceFeature:
+                    surfaceFeatures[uniqueBrowserKey(surfaceFeatures, name)] = jitem;
+                    break;
                 default:
                     topLevel[name] = jitem;
                     break;
@@ -298,6 +324,8 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
 
         if (!spacecrafts.empty())
             create_browser_item_and_add(j, _("Spacecraft"), BROWSER_ITEM_TYPE_BODY, spacecrafts);
+
+        addSurfaceFeatures(j, surfaceFeatures);
     }
 
     auto locations = GetBodyFeaturesManager()->getLocations(b);

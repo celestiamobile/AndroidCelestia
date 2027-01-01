@@ -96,6 +96,7 @@ import org.json.JSONObject
 import space.celestia.celestia.AppCore
 import space.celestia.celestia.Body
 import space.celestia.celestia.BrowserItem
+import space.celestia.celestia.Location
 import space.celestia.celestia.Renderer
 import space.celestia.celestia.Selection
 import space.celestia.celestia.Universe
@@ -1430,31 +1431,48 @@ class MainActivity : AppCompatActivity(),
             }
             val children = browserItem.children
             if (children.isNotEmpty()) {
-                // Reserve a fallback entry before descendants consume the shared budget.
+                // Reserve Subsystem before descendants consume the shared budget.
                 remainingBrowserMenuItems--
-                var shouldInsertShowMore = depth >= MAX_CONTEXT_MENU_DEPTH
-                if (!shouldInsertShowMore) {
-                    for ((index, child) in children.withIndex()) {
+                if (depth < MAX_CONTEXT_MENU_DEPTH) {
+                    fun appendChild(index: Int): Boolean {
+                        val child = children[index]
                         val itemCost = if (child.`object` != null) menuActions.size + 3 else 1
-                        if (remainingBrowserMenuItems < itemCost + 1) {
-                            shouldInsertShowMore = true
-                            break
-                        }
+                        if (remainingBrowserMenuItems < itemCost + 1) return false
                         remainingBrowserMenuItems -= itemCost
                         val title = if (depth == 0) child.name else browserItem.childNameAtIndex(index)
                         val subMenu = menu.addSubMenu(GROUP_BROWSER_ITEM, 0, Menu.NONE, title)
                         createSubMenu(subMenu, child, targetSelection, depth + 1)
+                        return true
                     }
-                }
-                if (shouldInsertShowMore) {
-                    menu.add(GROUP_BROWSER_ITEM, 0, Menu.NONE, CelestiaString("Show More\u2026", "Menu action to indicate that more items that are not shown in the menu")).setOnMenuItemClickListener {
-                        lifecycleScope.launch {
-                            showBottomSheetTool(ToolPage.SubsystemBrowser(targetSelection))
+                    var surfaceFeaturesIndex = -1
+                    var locationsIndex = -1
+                    for ((index, child) in children.withIndex()) {
+                        if (child.`object` == null) {
+                            val first = child.children.firstOrNull()?.`object`
+                            if (first is Location) {
+                                locationsIndex = index
+                                continue
+                            }
+                            if (first is Body && first.type == Body.BODY_TYPE_SURFACE_FEATURE) {
+                                surfaceFeaturesIndex = index
+                                continue
+                            }
                         }
-                        true
+                        if (!appendChild(index)) {
+                            surfaceFeaturesIndex = -1
+                            locationsIndex = -1
+                            break
+                        }
                     }
-                } else {
-                    remainingBrowserMenuItems++
+                    if (surfaceFeaturesIndex >= 0) appendChild(surfaceFeaturesIndex)
+                    if (locationsIndex >= 0) appendChild(locationsIndex)
+                }
+                val title = CelestiaString("Subsystem", "Subsystem of an object (e.g. planetarium system)")
+                menu.add(GROUP_BROWSER_ITEM, 0, Menu.NONE, title).setOnMenuItemClickListener {
+                    lifecycleScope.launch {
+                        showBottomSheetTool(ToolPage.SubsystemBrowser(targetSelection))
+                    }
+                    true
                 }
             }
             if (depth > 0) {
