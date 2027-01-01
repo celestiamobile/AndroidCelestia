@@ -32,7 +32,7 @@ fun Universe.createDynamicBrowserItems(observer: Observer) {
 }
 
 private fun Simulation.createSolBrowserRoot(): BrowserItem? {
-    val sol = findObject("Sol").takeIf { it.isSelectable }?.star ?: return null
+    val sol = findObject("Sol").star ?: return null
     val universe = this.universe
     val catalog = universe.starCatalog
     return BrowserPredefinedItem(

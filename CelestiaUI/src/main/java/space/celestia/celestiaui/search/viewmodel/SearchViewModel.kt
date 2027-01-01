@@ -55,7 +55,7 @@ class SearchViewModel @Inject constructor(
             recentSearches = withContext(executor.asCoroutineDispatcher()) {
                 paths.mapNotNull { path ->
                     val selection = appCore.simulation.findObject(path)
-                    if (!selection.isSelectable) null else RecentSearch(
+                    if (selection.isEmpty) null else RecentSearch(
                         path = path,
                         name = appCore.simulation.universe.getNameForSelection(selection),
                     )

@@ -142,7 +142,7 @@ static void addSurfaceFeatures(json& parent, const BrowserItemMap& features)
 }
 
 static void create_browser_item_and_add(json &parent, std::string const& name, int key, const BrowserItemMap &mp) {
-    parent[name] = create_browser_item(name, key, mp);
+    parent[uniqueBrowserKey(parent, name)] = create_browser_item(name, key, mp);
 }
 
 extern "C"
@@ -184,32 +184,32 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForStar(JNIEnv *env, jclass 
                 case BodyClassification::Component:
                     continue;
                 case BodyClassification::Planet:
-                    planets[name] = jitem;
+                    planets[uniqueBrowserKey(planets, name)] = jitem;
                     break;
                 case BodyClassification::DwarfPlanet:
-                    dwarfPlanets[name] = jitem;
+                    dwarfPlanets[uniqueBrowserKey(dwarfPlanets, name)] = jitem;
                     break;
                 case BodyClassification::Moon:
                 case BodyClassification::MinorMoon:
                     if (body->getRadius() < 100.0f || BodyClassification::MinorMoon == bodyClass)
-                        minorMoons[name] = jitem;
+                        minorMoons[uniqueBrowserKey(minorMoons, name)] = jitem;
                     else
-                        topLevel[name] = jitem;
+                        topLevel[uniqueBrowserKey(topLevel, name)] = jitem;
                     break;
                 case BodyClassification::Asteroid:
-                    asteroids[name] = jitem;
+                    asteroids[uniqueBrowserKey(asteroids, name)] = jitem;
                     break;
                 case BodyClassification::Comet:
-                    comets[name] = jitem;
+                    comets[uniqueBrowserKey(comets, name)] = jitem;
                     break;
                 case BodyClassification::Spacecraft:
-                    spacecrafts[name] = jitem;
+                    spacecrafts[uniqueBrowserKey(spacecrafts, name)] = jitem;
                     break;
                 case BodyClassification::SurfaceFeature:
                     surfaceFeatures[uniqueBrowserKey(surfaceFeatures, name)] = jitem;
                     break;
                 default:
-                    topLevel[name] = jitem;
+                    topLevel[uniqueBrowserKey(topLevel, name)] = jitem;
                     break;
             }
         }
@@ -287,21 +287,21 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
                 case BodyClassification::Moon:
                 case BodyClassification::MinorMoon:
                     if (body->getRadius() < 100.0f || BodyClassification::MinorMoon == bodyClass)
-                        minorMoons[name] = jitem;
+                        minorMoons[uniqueBrowserKey(minorMoons, name)] = jitem;
                     else
-                        topLevel[name] = jitem;
+                        topLevel[uniqueBrowserKey(topLevel, name)] = jitem;
                     break;
                 case BodyClassification::Comet:
-                    comets[name] = jitem;
+                    comets[uniqueBrowserKey(comets, name)] = jitem;
                     break;
                 case BodyClassification::Spacecraft:
-                    spacecrafts[name] = jitem;
+                    spacecrafts[uniqueBrowserKey(spacecrafts, name)] = jitem;
                     break;
                 case BodyClassification::SurfaceFeature:
                     surfaceFeatures[uniqueBrowserKey(surfaceFeatures, name)] = jitem;
                     break;
                 default:
-                    topLevel[name] = jitem;
+                    topLevel[uniqueBrowserKey(topLevel, name)] = jitem;
                     break;
             }
         }

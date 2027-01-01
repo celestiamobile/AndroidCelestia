@@ -1439,8 +1439,7 @@ class MainActivity : AppCompatActivity(),
                         val itemCost = if (child.`object` != null) menuActions.size + 3 else 1
                         if (remainingBrowserMenuItems < itemCost + 1) return false
                         remainingBrowserMenuItems -= itemCost
-                        val title = if (depth == 0) child.name else browserItem.childNameAtIndex(index)
-                        val subMenu = menu.addSubMenu(GROUP_BROWSER_ITEM, 0, Menu.NONE, title)
+                        val subMenu = menu.addSubMenu(GROUP_BROWSER_ITEM, 0, Menu.NONE, child.name)
                         createSubMenu(subMenu, child, targetSelection, depth + 1)
                         return true
                     }
