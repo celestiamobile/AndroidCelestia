@@ -59,6 +59,12 @@ jobject selectionAsJavaSelection(JNIEnv *env, Selection const& sel)
 }
 
 extern "C"
+JNIEXPORT jboolean JNICALL
+Java_space_celestia_celestia_Selection_c_1isSelectable(JNIEnv *env, jobject thiz) {
+    return javaSelectionAsSelection(env, thiz).isSelectable() ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C"
 JNIEXPORT jdouble JNICALL
 Java_space_celestia_celestia_Selection_c_1getRadius(JNIEnv *env, jobject thiz) {
     return static_cast<jdouble>(javaSelectionAsSelection(env, thiz).radius());

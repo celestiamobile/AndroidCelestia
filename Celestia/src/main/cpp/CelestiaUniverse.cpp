@@ -157,7 +157,8 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForStar(JNIEnv *env, jclass 
     json j;
 
     if (sys) {
-        int sysSize = sys->getSystemSize();
+        std::vector<Body*> children;
+        sys->appendSelectableChildren(children);
         BrowserItemMap topLevel;
         BrowserItemMap planets;
         BrowserItemMap dwarfPlanets;
@@ -167,8 +168,7 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForStar(JNIEnv *env, jclass 
         BrowserItemMap spacecrafts;
         BrowserItemMap surfaceFeatures;
 
-        for (int i = 0; i < sysSize; i++) {
-            Body* body = sys->getBody(i);
+        for (Body* body : children) {
             if (body->getName().empty())
                 continue;
 
@@ -257,7 +257,8 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
 
     if (sys)
     {
-        int sysSize = sys->getSystemSize();
+        std::vector<Body*> children;
+        sys->appendSelectableChildren(children);
 
         BrowserItemMap topLevel;
         BrowserItemMap minorMoons;
@@ -265,10 +266,8 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
         BrowserItemMap spacecrafts;
         BrowserItemMap surfaceFeatures;
 
-        int i;
-        for (i = 0; i < sysSize; i++)
+        for (Body* body : children)
         {
-            Body* body = sys->getBody(i);
             if (body->getName().empty())
                 continue;
 
@@ -334,6 +333,8 @@ Java_space_celestia_celestia_Universe_c_1getChildrenForBody(JNIEnv *env, jclass 
         BrowserItemMap locationsMap;
         for (const auto loc : *locations)
         {
+            if (!loc->isSelectable())
+                continue;
             auto name = loc->getName(true);
             if (name.empty())
                 continue;
