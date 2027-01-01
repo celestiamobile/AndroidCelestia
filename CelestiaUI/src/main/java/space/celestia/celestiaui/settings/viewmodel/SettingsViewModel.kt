@@ -28,6 +28,8 @@ import space.celestia.celestiaui.di.CoreSettings
 import space.celestia.celestiaui.purchase.PurchaseManager
 import space.celestia.celestiaui.pushnotification.PushNotificationRegistrar
 import space.celestia.celestiaui.resource.model.FeatureFlags
+import space.celestia.celestiaui.resource.model.FeatureFlagsManager
+import space.celestia.celestiaui.resource.model.LabFlag
 import space.celestia.celestiaui.utils.PreferenceManager
 import java.util.concurrent.Executor
 import javax.inject.Inject
@@ -48,9 +50,12 @@ sealed class Page {
 }
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(val appCore: AppCore, val executor: Executor, @param:AppSettings val appSettings: PreferenceManager, @param:AppSettingsNoBackup val appSettingsNoBackup: PreferenceManager, @param:CoreSettings val coreSettings: PreferenceManager, val purchaseManager: PurchaseManager, val defaultFilePaths: FilePaths, @param:ApplicationId val applicationId: String, val settingsEntryProvider: SettingsEntryProvider, val pushNotificationRegistrar: PushNotificationRegistrar, val featureFlags: FeatureFlags) : ViewModel() {
+class SettingsViewModel @Inject constructor(val appCore: AppCore, val executor: Executor, @param:AppSettings val appSettings: PreferenceManager, @param:AppSettingsNoBackup val appSettingsNoBackup: PreferenceManager, @param:CoreSettings val coreSettings: PreferenceManager, val purchaseManager: PurchaseManager, val defaultFilePaths: FilePaths, @param:ApplicationId val applicationId: String, val settingsEntryProvider: SettingsEntryProvider, val pushNotificationRegistrar: PushNotificationRegistrar, val featureFlags: FeatureFlags, val featureFlagsManager: FeatureFlagsManager) : ViewModel() {
     val backStack = mutableStateListOf<Page>(Page.Home)
     val visibilityRevision = mutableIntStateOf(0)
+
+    fun selectionPreferences(key: PreferenceManager.Key) =
+        if (key is LabFlag) appSettingsNoBackup else appSettings
 
     private class SliderEdit(val value: Double)
     private val pendingSliders = mutableMapOf<String, MutableState<SliderEdit?>>()

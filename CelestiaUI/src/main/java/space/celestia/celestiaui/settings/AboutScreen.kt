@@ -10,6 +10,7 @@
 package space.celestia.celestiaui.settings
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -43,9 +46,11 @@ import space.celestia.celestiafoundation.utils.versionName
 import space.celestia.celestiaui.R
 import space.celestia.celestiaui.compose.FooterLink
 import space.celestia.celestiaui.compose.Link
+import space.celestia.celestiaui.compose.SimpleAlertDialog
+import space.celestia.celestiaui.utils.CelestiaString
 
 @Composable
-fun AboutScreen(paddingValues: PaddingValues, linkClicked: (String, Boolean) -> Unit) {
+fun AboutScreen(paddingValues: PaddingValues, linkClicked: (String, Boolean) -> Unit, unlockLab: () -> Boolean) {
     val context = LocalContext.current
     val nestedScrollInterop = rememberNestedScrollInteropConnection()
     val textModifier = Modifier.fillMaxWidth()
@@ -77,13 +82,24 @@ fun AboutScreen(paddingValues: PaddingValues, linkClicked: (String, Boolean) -> 
 
         Spacer(modifier = Modifier.weight(1.0f))
 
+        val taps = remember { mutableIntStateOf(0) }
         Text(
             "Celestia ${context.versionName} (${context.versionCode})",
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = textModifier
+            modifier = textModifier.clickable {
+                if (++taps.intValue == 7 && !unlockLab()) taps.intValue = 0
+            }
         )
+        if (taps.intValue == 7) {
+            SimpleAlertDialog(
+                title = CelestiaString("Lab Enabled", "Lab activation"),
+                text = CelestiaString("Restart Celestia to access Lab in Settings.", "Lab activation"),
+                onDismissRequest = { taps.intValue = 0 },
+                onConfirm = { taps.intValue = 0 }
+            )
+        }
 
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.common_page_medium_gap_vertical)))
 

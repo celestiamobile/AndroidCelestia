@@ -12,6 +12,7 @@ package space.celestia.mobilecelestia.settings
 import android.os.Build
 import space.celestia.celestiaui.common.CommonSectionV2
 import space.celestia.celestiaui.control.viewmodel.JoystickAction
+import space.celestia.celestiaui.resource.model.LabFlag
 import space.celestia.celestiaui.settings.viewmodel.Footer
 import space.celestia.celestiaui.settings.viewmodel.SettingsAboutItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsActionItem
@@ -23,6 +24,7 @@ import space.celestia.celestiaui.settings.viewmodel.SettingsItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsKey
 import space.celestia.celestiaui.settings.viewmodel.SettingsLanguageItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceResetItem
+import space.celestia.celestiaui.settings.viewmodel.SettingsHideLabItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSelectionItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSliderItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsPreferenceSwitchItem
@@ -398,6 +400,24 @@ private val staticAdvancedItems: List<SettingsItem> = listOf(
     SettingsDataLocationItem(),
 )
 
+private fun labSettings(): SettingsItem {
+    val options = listOf(
+        0 to CelestiaString("Default", "Feature flag override"),
+        1 to CelestiaString("On", "Feature flag override"),
+        -1 to CelestiaString("Off", "Feature flag override"),
+    )
+    val flags = LabFlag.entries.map { flag ->
+        SettingsPreferenceSelectionItem(flag, flag.rawName, options, defaultSelection = 0)
+    }
+    return SettingsCommonItem(CelestiaString("Lab", "Experimental settings"), listOf(
+        SettingsCommonItem.Section(flags),
+        SettingsCommonItem.Section(listOf(
+            SettingsPreferenceResetItem(CelestiaString("Reset All Overrides", "Lab settings")),
+            SettingsHideLabItem()
+        ), footer = Footer.Text(CelestiaString("Configuration will take effect after a restart.", "Change requires a restart")))
+    )).visibleWhen { it.featureFlagsManager.labVisible }
+}
+
 private val staticOtherItems: List<SettingsItem> = listOf(
     SettingsCommonItem.create(
         CelestiaString("Debug", "Debug menu"),
@@ -406,6 +426,7 @@ private val staticOtherItems: List<SettingsItem> = listOf(
             SettingsActionItem(CelestiaString("Toggle Console Display", "Toggle console log display on overlay"), 0x7E)
         )
     ),
+    labSettings(),
     SettingsAboutItem()
 )
 

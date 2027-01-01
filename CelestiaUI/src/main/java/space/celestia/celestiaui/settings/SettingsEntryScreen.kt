@@ -44,9 +44,11 @@ import space.celestia.celestiaui.compose.groupedListContentPadding
 import space.celestia.celestiaui.compose.Header
 import space.celestia.celestiaui.compose.OptionInputDialog
 import space.celestia.celestiaui.compose.RadioButtonRow
+import space.celestia.celestiaui.compose.SimpleAlertDialog
 import space.celestia.celestiaui.compose.SliderRow
 import space.celestia.celestiaui.compose.SwitchRow
 import space.celestia.celestiaui.compose.TextRow
+import space.celestia.celestiaui.settings.viewmodel.SettingsHideLabItem
 import space.celestia.celestiaui.settings.viewmodel.Footer
 import space.celestia.celestiaui.settings.viewmodel.SettingsActionItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsCommonItem
@@ -65,6 +67,7 @@ import space.celestia.celestiaui.settings.viewmodel.SettingsViewModel
 import space.celestia.celestiaui.settings.viewmodel.isVisible
 import space.celestia.celestiaui.settings.viewmodel.resolvedItem
 import space.celestia.celestiaui.settings.viewmodel.settingUnmarkAllID
+import space.celestia.celestiaui.utils.CelestiaString
 import space.celestia.celestiaui.utils.PreferenceManager
 import java.text.NumberFormat
 import kotlin.math.log10
@@ -133,7 +136,7 @@ fun SettingsEntryScreen(item: SettingsCommonItem, paddingValues: PaddingValues, 
 
 @Composable
 private fun SettingEntry(item: SettingsItem, sections: List<SettingsCommonItem.Section>, viewModel: SettingsViewModel, index: Int, count: Int) {
-    if (item is SettingsSelectionSingleItem || item is SettingsPreferenceResetItem) {
+    if (item is SettingsSelectionSingleItem || item is SettingsPreferenceResetItem || item is SettingsHideLabItem) {
         SettingEntryContent(item, sections, viewModel, index, count)
     } else {
         GroupedListItem(index, count) {
@@ -201,8 +204,9 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
         }
 
         is SettingsPreferenceSelectionItem -> {
+            val preferences = viewModel.selectionPreferences(item.key)
             var selected by remember(viewModel.visibilityRevision.intValue) {
-                mutableIntStateOf(viewModel.appSettings[item.key]?.toIntOrNull() ?: item.defaultSelection)
+                mutableIntStateOf(preferences[item.key]?.toIntOrNull() ?: item.defaultSelection)
             }
             var showOptions by remember {  mutableStateOf(false) }
             TextRow(
@@ -221,7 +225,7 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
                     showOptions = false
                     val value = item.options[index].first
                     selected = value
-                    viewModel.appSettings[item.key] = value.toString()
+                    preferences[item.key] = value.toString()
                     viewModel.refreshSettingVisibility()
                 }
             }
@@ -370,7 +374,16 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
             )
         }
 
-        is SettingsPreferenceResetItem -> {
+        is SettingsPreferenceResetItem, is SettingsHideLabItem -> {
+            var showRestart by remember { mutableStateOf(false) }
+            if (showRestart) {
+                SimpleAlertDialog(
+                    title = CelestiaString("Restart Celestia to hide Lab.", "Lab settings"),
+                    text = CelestiaString("Your overrides will remain active.", "Lab settings"),
+                    onDismissRequest = { showRestart = false },
+                    onConfirm = { showRestart = false }
+                )
+            }
             FilledTonalButton(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -379,11 +392,16 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
                         vertical = dimensionResource(id = R.dimen.common_page_medium_gap_vertical),
                     ),
                 onClick = dropUnlessResumed {
+                    if (item is SettingsHideLabItem) {
+                        viewModel.featureFlagsManager.hideLab()
+                        showRestart = true
+                        return@dropUnlessResumed
+                    }
                     for (section in sections) {
                         for (row in section.rows) {
                             when (val resolved = row.resolvedItem()) {
                                 is SettingsPreferenceSwitchItem -> viewModel.appSettings[resolved.key] = null
-                                is SettingsPreferenceSelectionItem -> viewModel.appSettings[resolved.key] = null
+                                is SettingsPreferenceSelectionItem -> viewModel.selectionPreferences(resolved.key)[resolved.key] = null
                                 is SettingsPreferenceIntegerSliderItem -> viewModel.appSettings[resolved.key] = null
                                 is SettingsPreferenceSliderItem -> viewModel.appSettings[resolved.key] = null
                             }

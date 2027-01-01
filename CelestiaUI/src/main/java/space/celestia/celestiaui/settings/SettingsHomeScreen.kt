@@ -29,6 +29,8 @@ import space.celestia.celestiaui.compose.groupedItems
 import space.celestia.celestiaui.compose.groupedListContentPadding
 import space.celestia.celestiaui.settings.viewmodel.SettingsItem
 import space.celestia.celestiaui.settings.viewmodel.SettingsViewModel
+import space.celestia.celestiaui.settings.viewmodel.isVisible
+import space.celestia.celestiaui.settings.viewmodel.resolvedItem
 
 @Composable
 fun SettingsHomeScreen(paddingValues: PaddingValues, itemSelected: (SettingsItem) -> Unit) {
@@ -48,9 +50,9 @@ fun SettingsHomeScreen(paddingValues: PaddingValues, itemSelected: (SettingsItem
                     Header(text = header, isFirst = index == 0)
                 }
             }
-            groupedItems(section.items) { item ->
+            groupedItems(section.items.filter { it.isVisible(viewModel) }) { item ->
                 TextRow(primaryText = item.name, modifier = Modifier.clickable(onClick = dropUnlessResumed {
-                    itemSelected(item)
+                    itemSelected(item.resolvedItem())
                 }), accessoryResource = R.drawable.accessory_full_disclosure)
             }
             item {

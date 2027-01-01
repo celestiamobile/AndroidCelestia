@@ -209,7 +209,7 @@ fun Settings(linkClicked: (String, Boolean) -> Unit, providePreferredDisplay: ()
                         )
                     }
                     is Page.About -> NavEntry(route) {
-                        AboutScreen(paddingValues, linkClicked = linkClicked)
+                        AboutScreen(paddingValues, linkClicked, viewModel.featureFlagsManager::unlockLab)
                     }
                     is Page.DataLocation -> NavEntry(route) {
                         DataLocationSettingsScreen(paddingValues)

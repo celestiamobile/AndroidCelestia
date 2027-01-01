@@ -619,7 +619,7 @@ class SettingsSwitchItem(
 }
 
 class SettingsPreferenceSelectionItem(
-    val key: PreferenceManager.PredefinedKey,
+    val key: PreferenceManager.Key,
     private val displayName: String,
     val options: List<Pair<Int, String>>,
     val defaultSelection: Int,
@@ -627,6 +627,10 @@ class SettingsPreferenceSelectionItem(
 ) : SettingsItem {
     override val name: String
         get() = displayName
+}
+
+class SettingsHideLabItem : SettingsItem {
+    override val name get() = CelestiaString("Hide Lab", "Lab settings")
 }
 
 class SettingsPreferenceResetItem(
