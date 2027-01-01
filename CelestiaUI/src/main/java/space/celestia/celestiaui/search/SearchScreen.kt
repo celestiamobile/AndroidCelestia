@@ -147,7 +147,7 @@ fun SearchScreen(prepareForInput: suspend () -> Boolean, linkClicked: (String) -
             val resolved = selection ?: withContext(viewModel.executor.asCoroutineDispatcher()) {
                 viewModel.appCore.simulation.findObject(requireNotNull(path))
             }
-            if (resolved.isEmpty) {
+            if (!resolved.isSelectable) {
                 alert = SearchAlert.ObjectNotFound
             } else {
                 viewModel.recordSelection(resolved)

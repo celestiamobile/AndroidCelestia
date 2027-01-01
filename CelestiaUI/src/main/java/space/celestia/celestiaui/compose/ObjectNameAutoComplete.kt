@@ -44,7 +44,7 @@ fun ObjectNameAutoComplete(executor: Executor, core: AppCore, name: String, modi
             } else withContext(executor.asCoroutineDispatcher()) {
                 Pair(
                     core.simulation.completionForText(currentText, 10),
-                    core.simulation.findObject(currentText)
+                    core.simulation.findObject(currentText).takeIf { it.isSelectable } ?: Selection()
                 )
             }
             if (currentText != text) return@launch

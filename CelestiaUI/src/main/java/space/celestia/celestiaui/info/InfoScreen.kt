@@ -119,7 +119,8 @@ fun InfoScreen(selection: Selection, showTitle: Boolean, linkClicked: (String) -
             }
             if (!alternativeSurfaceNames.isNullOrEmpty())
                 actions.add(AlternateSurfacesItem(alternativeSurfaceNames))
-            actions.add(SubsystemActionItem())
+            if (selection.isSelectable)
+                actions.add(SubsystemActionItem())
             actions.add(MarkItem())
             return@withContext InfoContextObject(
                 actions = actions,

@@ -4,6 +4,7 @@ import space.celestia.celestia.AstroObject
 import space.celestia.celestia.BrowserItem
 import space.celestia.celestia.DSO
 import space.celestia.celestia.Observer
+import space.celestia.celestia.Selection
 import space.celestia.celestia.Simulation
 import space.celestia.celestia.Star
 import space.celestia.celestia.StarBrowser
@@ -31,7 +32,7 @@ fun Universe.createDynamicBrowserItems(observer: Observer) {
 }
 
 private fun Simulation.createSolBrowserRoot(): BrowserItem? {
-    val sol = findObject("Sol").star ?: return null
+    val sol = findObject("Sol").takeIf { it.isSelectable }?.star ?: return null
     val universe = this.universe
     val catalog = universe.starCatalog
     return BrowserPredefinedItem(
@@ -194,6 +195,7 @@ private fun Universe.createDSOBrowserRoot(): BrowserItem {
 
     for (i in 0 until dsoCatalog.count) {
         val dso = dsoCatalog.getDSO(i)
+        if (!Selection(dso).isSelectable) continue
         val arrayListToAdd = when (dso.objectType) {
             DSO.OBJECT_TYPE_GALAXY -> galaxyItems[dso.type]?.second
             DSO.OBJECT_TYPE_GLOBULAR -> globularItems

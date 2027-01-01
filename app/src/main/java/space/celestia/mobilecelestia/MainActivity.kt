@@ -1375,7 +1375,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun requestContextMenu(x: Float, y: Float, selection: Selection) {
-        if (selection.isEmpty) return
+        if (!selection.isSelectable) return
         lifecycleScope.launch(executor.asCoroutineDispatcher()) {
             val referenceMarkStates = if (selection.`object` is Body) {
                 listOf("body axes", "frame axes", "sun direction", "velocity vector", "planetographic grid", "terminator")
