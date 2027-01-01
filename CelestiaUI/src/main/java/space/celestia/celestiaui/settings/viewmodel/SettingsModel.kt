@@ -167,6 +167,7 @@ enum class SettingsKey : PreferenceManager.Key {
     StarDimClipFactor,
     StarExposure,
     BloomStrength,
+    BloomRadius,
     CameraExposureEV,
     AutoExposureCompensation,
     Exposure;
@@ -295,6 +296,7 @@ enum class SettingsKey : PreferenceManager.Key {
             ToneMapping -> CelestiaString("Tone Mapping", "")
             ExposureMode -> CelestiaString("Camera Exposure (Experimental)", "Output rendering settings")
             BloomStrength -> CelestiaString("Bloom Strength", "Output rendering setting")
+            BloomRadius -> CelestiaString("Bloom Radius", "Output rendering setting")
             CameraExposureEV -> CelestiaString("Camera Exposure (EV)", "Camera exposure setting")
             AutoExposureCompensation -> CelestiaString("Exposure Compensation (EV)", "Camera exposure setting")
             AutoExposureMeteringRate -> CelestiaString("Metering Rate (Hz)", "Camera exposure setting")
@@ -492,6 +494,7 @@ enum class SettingsKey : PreferenceManager.Key {
                 StarDimClipFactor,
                 StarExposure,
                 BloomStrength,
+                BloomRadius,
                 CameraExposureEV,
                 AutoExposureCompensation,
                 Exposure,

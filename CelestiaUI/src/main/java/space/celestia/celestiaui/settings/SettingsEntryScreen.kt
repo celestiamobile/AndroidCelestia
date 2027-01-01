@@ -311,9 +311,7 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
                     maximumFractionDigits = if (hasLogOff) 5 else 2
                 }
             }
-            var value by remember(item.key) {
-                mutableFloatStateOf(actualToSlider(viewModel.appCore.getDoubleValueForField(item.key)))
-            }
+            val value = actualToSlider(viewModel.sliderValue(item.key))
             SliderRow(
                 primaryText = item.name,
                 secondaryText = item.subtitle,
@@ -322,12 +320,7 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
                 steps = item.steps,
                 valueText = valueFormatter.format(sliderToActual(value)),
                 onValueChange = { newValue ->
-                    value = newValue
-                    val actual = sliderToActual(newValue)
-                    viewModel.coreSettings[PreferenceManager.CustomKey(item.key)] = actual.toString()
-                    scope.launch(viewModel.executor.asCoroutineDispatcher()) {
-                        viewModel.appCore.setDoubleValueForField(item.key, actual)
-                    }
+                    viewModel.setSliderValue(item.key, sliderToActual(newValue), hasLogOff)
                 }
             )
         }

@@ -13,8 +13,12 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import space.celestia.celestia.AppCore
 import space.celestia.celestiafoundation.utils.FilePaths
 import space.celestia.celestiaui.di.AppSettings
@@ -47,6 +51,31 @@ sealed class Page {
 class SettingsViewModel @Inject constructor(val appCore: AppCore, val executor: Executor, @param:AppSettings val appSettings: PreferenceManager, @param:AppSettingsNoBackup val appSettingsNoBackup: PreferenceManager, @param:CoreSettings val coreSettings: PreferenceManager, val purchaseManager: PurchaseManager, val defaultFilePaths: FilePaths, @param:ApplicationId val applicationId: String, val settingsEntryProvider: SettingsEntryProvider, val pushNotificationRegistrar: PushNotificationRegistrar, val featureFlags: FeatureFlags) : ViewModel() {
     val backStack = mutableStateListOf<Page>(Page.Home)
     val visibilityRevision = mutableIntStateOf(0)
+
+    private class SliderEdit(val value: Double)
+    private val pendingSliders = mutableMapOf<String, MutableState<SliderEdit?>>()
+
+    private fun pendingSlider(key: String) =
+        pendingSliders.getOrPut(key) { mutableStateOf<SliderEdit?>(null) }
+
+    fun sliderValue(key: String): Double =
+        pendingSlider(key).value?.value ?: appCore.getDoubleValueForField(key)
+
+    fun setSliderValue(key: String, value: Double, hasLogOff: Boolean) {
+        val edit = SliderEdit(value)
+        val pending = pendingSlider(key)
+        pending.value = edit
+        coreSettings[PreferenceManager.CustomKey(key)] = value.toString()
+        executor.execute {
+            val wasOn = hasLogOff && appCore.getDoubleValueForField(key) > 0
+            appCore.setDoubleValueForField(key, value)
+            val toggled = hasLogOff && wasOn != (appCore.getDoubleValueForField(key) > 0)
+            viewModelScope.launch {
+                if (pending.value === edit) pending.value = null
+                if (toggled) refreshSettingVisibility()
+            }
+        }
+    }
 
     fun refreshSettingVisibility() {
         visibilityRevision.intValue += 1

@@ -1075,6 +1075,11 @@ public class AppCore {
     private static native void c_setBloomStrength(long pointer, float strength);
     private static native float c_getBloomStrength(long pointer);
 
+    public void setBloomRadius(double radius) { c_setBloomRadius(pointer, (float)radius); }
+    public double getBloomRadius() { return c_getBloomRadius(pointer); }
+    private static native void c_setBloomRadius(long pointer, float radius);
+    private static native float c_getBloomRadius(long pointer);
+
     public void setCameraExposureEV(double ev) { c_setCameraExposureEV(pointer, (float)ev); }
     public double getCameraExposureEV() { return c_getCameraExposureEV(pointer); }
     private static native void c_setCameraExposureEV(long pointer, float ev);

@@ -95,6 +95,7 @@
     "StarExposure": 20.0,
     "ToneMapping": 0,
     "BloomStrength": 0.0,
+    "BloomRadius": 0.5,
     "ExposureMode": 0,
     "CameraExposureEV": 0.0,
     "AutoExposureCompensation": 0.0,

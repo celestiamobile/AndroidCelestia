@@ -1406,6 +1406,16 @@ Java_space_celestia_celestia_AppCore_c_1getBloomStrength(JNIEnv *, jclass, jlong
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_space_celestia_celestia_AppCore_c_1setBloomRadius(JNIEnv *, jclass, jlong pointer, jfloat value) {
+    fromHandle<CelestiaCore>(pointer)->getRenderer()->setBloomRadius(value);
+}
+
+extern "C" JNIEXPORT jfloat JNICALL
+Java_space_celestia_celestia_AppCore_c_1getBloomRadius(JNIEnv *, jclass, jlong pointer) {
+    return fromHandle<CelestiaCore>(pointer)->getRenderer()->getBloomRadius();
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_space_celestia_celestia_AppCore_c_1setCameraExposureEV(JNIEnv *, jclass, jlong pointer, jfloat value) {
     fromHandle<CelestiaCore>(pointer)->getRenderer()->setCameraExposure(std::exp2(value));
 }

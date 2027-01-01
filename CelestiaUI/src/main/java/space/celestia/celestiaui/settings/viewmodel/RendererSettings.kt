@@ -141,12 +141,18 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                 ),
             ),
             SettingsCommonItem.Section(
-                header = SettingsKey.BloomStrength.displayName,
+                header = CelestiaString("Bloom", "Output rendering settings"),
                 rows = listOf(
                     SettingsSliderItem(
                         SettingsKey.BloomStrength, 0.0, 1.0, isLogarithmic = true, steps = 80,
                         subtitle = CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", "Bloom strength description"),
                     ),
+                    SettingsSliderItem(
+                        SettingsKey.BloomRadius, 0.0, 0.9, steps = 89,
+                        subtitle = CelestiaString("Higher values spread the glow farther from bright objects.", "Bloom radius description"),
+                    ).visibleWhen {
+                        it.appCore.bloomStrength > 0.0
+                    },
                 ),
             ),
             SettingsCommonItem.Section(
