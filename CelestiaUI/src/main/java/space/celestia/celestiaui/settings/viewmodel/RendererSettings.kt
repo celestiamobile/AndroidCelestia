@@ -144,7 +144,7 @@ fun outputRenderingItem(extraSections: List<SettingsCommonItem.Section> = emptyL
                 header = SettingsKey.BloomStrength.displayName,
                 rows = listOf(
                     SettingsSliderItem(
-                        SettingsKey.BloomStrength, 0.0, 1.0, steps = 19,
+                        SettingsKey.BloomStrength, 0.0, 1.0, isLogarithmic = true, steps = 80,
                         subtitle = CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", "Bloom strength description"),
                     ),
                 ),

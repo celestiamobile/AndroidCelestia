@@ -67,6 +67,8 @@ import space.celestia.celestiaui.settings.viewmodel.resolvedItem
 import space.celestia.celestiaui.settings.viewmodel.settingUnmarkAllID
 import space.celestia.celestiaui.utils.PreferenceManager
 import java.text.NumberFormat
+import kotlin.math.log10
+import kotlin.math.pow
 
 @Composable
 fun SettingsEntryScreen(item: SettingsCommonItem, paddingValues: PaddingValues, linkClicked: (String, Boolean) -> Unit) {
@@ -271,9 +273,17 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
             val isLog = item.isLogarithmic
             val minValue = item.minValue
             val maxValue = item.maxValue
-            val logMin = if (isLog) kotlin.math.ln(minValue) else 0.0
+            // Reserve position zero for Off, then span four decades.
+            val hasLogOff = isLog && minValue == 0.0
+            val lastTick = item.steps + 1.0
+            val stepsPerDecade = item.steps / 4.0
+            val logMin = if (isLog && !hasLogOff) kotlin.math.ln(minValue) else 0.0
             val logMax = if (isLog) kotlin.math.ln(maxValue) else 0.0
             fun actualToSlider(actual: Double): Float {
+                if (hasLogOff) {
+                    if (actual <= 0.0) return 0f
+                    return (lastTick + stepsPerDecade * log10(actual / maxValue)).coerceIn(1.0, lastTick).toFloat()
+                }
                 return if (isLog) {
                     val clamped = actual.coerceIn(minValue, maxValue)
                     ((kotlin.math.ln(clamped) - logMin) / (logMax - logMin)).toFloat()
@@ -282,19 +292,26 @@ private fun SettingEntryContent(item: SettingsItem, sections: List<SettingsCommo
                 }
             }
             fun sliderToActual(slider: Float): Double {
+                if (hasLogOff) {
+                    return if (slider == 0f) 0.0 else maxValue * 10.0.pow((slider - lastTick) / stepsPerDecade)
+                }
                 return if (isLog) {
                     kotlin.math.exp(logMin + slider.toDouble() * (logMax - logMin))
                 } else {
                     slider.toDouble()
                 }
             }
-            val valueRange = if (isLog) 0f..1f else item.minValue.toFloat()..item.maxValue.toFloat()
-            val valueFormatter = remember {
+            val valueRange = when {
+                hasLogOff -> 0f..lastTick.toFloat()
+                isLog -> 0f..1f
+                else -> minValue.toFloat()..maxValue.toFloat()
+            }
+            val valueFormatter = remember(hasLogOff) {
                 NumberFormat.getNumberInstance().apply {
-                    maximumFractionDigits = 2
+                    maximumFractionDigits = if (hasLogOff) 5 else 2
                 }
             }
-            var value by remember {
+            var value by remember(item.key) {
                 mutableFloatStateOf(actualToSlider(viewModel.appCore.getDoubleValueForField(item.key)))
             }
             SliderRow(
