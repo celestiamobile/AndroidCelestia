@@ -110,6 +110,10 @@ public class Selection implements Parcelable {
         return type == SELECTION_TYPE_NIL;
     }
 
+    public boolean isSelectable() {
+        return c_isSelectable();
+    }
+
     @Nullable
     public Star getStar() {
         if (object instanceof Star)
@@ -153,5 +157,6 @@ public class Selection implements Parcelable {
 
     // C functions
     private native double c_getRadius();
+    private native boolean c_isSelectable();
     private native boolean c_equals(Selection other);
 }
